@@ -1,0 +1,68 @@
+---
+parameters:
+  - name: sitename
+    description: Venture name
+    schema:
+      type: string
+    in: path
+    required: true
+  - name: layoutname
+    description: Name of the layout
+    schema:
+      type: string
+    in: path
+    required: true
+  - name: sectionid
+    description: section id
+    schema:
+      type: string
+    in: path
+    required: true
+  - name: page
+    description: page number. (Pagination is not available at the moment).
+    schema:
+      type: number
+    in: query
+    required: false
+  - name: memberid
+    in: query
+    description: Member ID
+    schema:
+      type: string
+    required: false
+  - name: locale
+    in: query
+    description: Used for localization. Values are set in Contentful. Accepted values "en-GB", "en-CA", "en-US", "es-ES"
+    schema:
+      type: string
+    required: false
+get:
+  summary: Games for a section
+  x-controller: getSectionGames
+  tags:
+    - SectionGames
+  responses:
+    "200":
+      description: A list of venture games for a platform.
+      content:
+        application/json:
+          schema:
+            $ref: '../schemas/section-games.yml'
+    '400':
+      $ref: '../schemas/error-responses.yml'
+    '401':
+      $ref: '../schemas/error-responses.yml'
+    '403':
+      $ref: '../schemas/error-responses.yml'
+    '404':
+      $ref: '../schemas/error-responses.yml'
+    '429':
+      $ref: '../schemas/error-responses.yml'
+    '500':
+      $ref: '../schemas/error-responses.yml'
+    '502':
+      $ref: '../schemas/error-responses.yml'
+    '503':
+      $ref: '../schemas/error-responses.yml'
+    '504':
+      $ref: '../schemas/error-responses.yml'

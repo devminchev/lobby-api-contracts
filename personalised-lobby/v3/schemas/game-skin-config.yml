@@ -1,0 +1,16 @@
+---
+title: GameSkinConfigResponse
+description: Response containing game name and type for a game skin
+type: object
+required:
+  - gameName
+  - gameType
+properties:
+  gameName:
+    description: Name of the game.
+    type: string
+  gameType:
+    description: Type classification details for the game.
+    type: string
+example:
+  $ref: '../examples/game-skin-config.yml'

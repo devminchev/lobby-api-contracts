@@ -1,0 +1,7 @@
+---
+title: GameTitlesList
+description: List of Game Titles
+type: array
+nullable: true
+items:
+  $ref: './game-title.yml'

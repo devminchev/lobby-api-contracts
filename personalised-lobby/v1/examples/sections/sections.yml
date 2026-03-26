@@ -1,0 +1,44 @@
+- href: test-data
+  image: test-data
+  name: test-data
+  priorityOverride: test-data
+  style: test-data
+  title: test-data
+  videoUrl: test-data
+  sectionId: test-data
+  entryId: test-data
+  sectionContentType: test-data
+  hasGames: true
+  isPersonalized: false
+  headlessJackpot: {
+    id: 1234,
+    name: 'Jackpot 1'
+  }
+  layout:
+    carousel:
+      customs:
+        size:
+          tall: false
+          wide: false
+        enabled: true
+        itemsPerColumn: 1
+      settings:
+        slidesToShow: 4
+        slidesToScroll: 4
+    className: test-data
+    header:
+      enabled: test-data
+    highlight:
+      enabled: true
+      style:
+        backgroundColor: test-data
+    jackpots:
+      - test-data
+    type: test-data
+    show:
+      loggedIn: test-data
+      loggedOut: test-data
+  slides:
+    - link: test-data
+      image: test-data
+      representativeColor: test-data

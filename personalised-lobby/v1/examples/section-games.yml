@@ -1,0 +1,21 @@
+- demoUrl: test-data
+  entryId: 1SC6Pyl5XFF1w8S4Y2uMzZ
+  title: test-data
+  dfgWeeklyImgUrlPattern: test-data
+  gameSkin: test-data
+  imgUrlPattern: test-data
+  loggedOutImgUrlPattern: test-data
+  name: test-data
+  isProgressiveJackpot: true
+  progressiveBackgroundColor: test-data
+  realUrl: test-data
+  representativeColor: test-data
+  sash: test-data
+  videoUrlPattern: test-data
+  tags:
+    - test-data
+  webComponentData: {}
+  headlessJackpot: {
+    id: '1234',
+    name: 'Jackpot 1'
+  }

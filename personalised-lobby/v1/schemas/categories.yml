@@ -1,0 +1,63 @@
+---
+title: Categories
+description: Response of categories defined for a particular venture
+type: array
+nullable: true
+items:
+  type: object
+  nullable: true
+  properties:
+    icons:
+      type: array
+      nullable: true
+      items:
+        type: object
+        nullable: true
+        properties:
+          format:
+            type: string
+            nullable: true
+          pattern:
+            type: string
+            nullable: true
+    id:
+      type: string
+      nullable: true
+    name:
+      type: string
+      nullable: true
+    entryId:
+      type: string
+      nullable: true
+    title:
+      type: string
+      nullable: true
+    slug:
+      type: string
+      nullable: true
+    backgroundImgUrl:
+      type: string
+      nullable: true
+    backgroundColor:
+      type: string
+      nullable: true
+    url:
+      type: string
+      nullable: true
+    desktop:
+      type: boolean
+      nullable: true
+    tablet:
+      type: boolean
+      nullable: true
+    phone:
+      type: boolean
+      nullable: true
+    availability:
+      type: array
+      nullable: true
+      items:
+        type: string
+        nullable: true
+example:
+  $ref: '../examples/categories.yml'

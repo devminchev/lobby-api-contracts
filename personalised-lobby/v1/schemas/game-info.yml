@@ -1,0 +1,66 @@
+---
+title: GameInfoResponse
+description: Response for getGameInfo game
+required:
+  - name
+  - gameSkin
+  - realUrl
+type: object
+properties:
+  demoUrl:
+    type: string
+    nullable: true
+  gameSkin:
+    type: string
+    nullable: true
+  howToPlayContent:
+    type: string
+    nullable: true
+  infoDetails:
+    type: string
+    nullable: true
+  infoImgUrlPattern:
+    type: string
+    nullable: true
+  introductionContent:
+    type: string
+    nullable: true
+  maxBet:
+    type: string
+    nullable: true
+  minBet:
+    type: string
+    nullable: true
+  name:
+    type: string
+    nullable: true
+  realUrl:
+    type: string
+    nullable: true
+  representativeColor:
+    type: string
+    nullable: true
+  title:
+    type: string
+    nullable: true
+  backgroundImage:
+    type: string
+    nullable: true
+  funPanelGame:
+    oneOf:
+      - type: object
+        nullable: true
+        properties:
+          defaultCategory:
+            type: string
+            nullable: true
+      - type: boolean
+        nullable: true
+  showNetPosition:
+    type: boolean
+    nullable: true
+  entryId:
+    type: string
+    description: The unique entry id for this game info
+example:
+  $ref: "../examples/game-info.yml"

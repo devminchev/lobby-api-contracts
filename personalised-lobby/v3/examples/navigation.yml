@@ -1,0 +1,59 @@
+links:
+  - entryId: "123"
+    label: "Instants & Slingo"
+    viewSlug: "slots"
+
+  - entryId: "345"
+    label: "Play Responsibly"
+    internalUrl: "/responsible-gaming"
+
+  - entryId: "789"
+    label: "Gamble Aware"
+    externalUrl: "https://www.gambleaware.org/"
+    liveHidden: true
+bottomNavLinks:
+  - entryId: "321"
+    label: "Instants & Slingo"
+    viewSlug: "new-games"
+    image: "/api/content/JPJ-Unicorn-Background/background/scale-1/jpj-desktop-background.jpg"
+    # bynderImage:
+    bynderImage:
+      brandId: "F4D1429C-9A8C-4F26-AEEC595722828461"
+      copyright: ""
+      description: "asset description"
+      extension:
+        - "jpg"
+      height: 372
+      id: "4C901602-85E2-41B4-99B6AD7A928A5E6E"
+      isPublic: 0
+      limited: 0
+      name: "flash-match-on-feb26-25-Marquee-New-3X"
+      orientation: "landscape"
+      original: null
+      thumbnails:
+        webimage: "https://assets.ballys.com/m/3611fa97c52c556b/webimage-flash-match-on-feb26-25-Marquee-New-3X.png"
+        thul: "https://assets.ballys.com/m/3611fa97c52c556b/thul-flash-match-on-feb26-25-Marquee-New-3X.png"
+        mini: "https://assets.ballys.com/m/3611fa97c52c556b/mini-flash-match-on-feb26-25-Marquee-New-3X.png"
+        LPhone600x1200: "https://assets.ballys.com/transform/LPhone600x1200/4c901602-85e2-41b4-99b6-ad7a928a5e6e/flash-match-on-feb26-25-Marquee-New-3X"
+        transformBaseUrl: "https://assets.ballys.com/transform/4c901602-85e2-41b4-99b6-ad7a928a5e6e/flash-match-on-feb26-25-Marquee-New-3X"
+        JPJ_Thumbnail: "https://assets.ballys.com/transform/JPJ_Thumbnail/4c901602-85e2-41b4-99b6-ad7a928a5e6e/flash-match-on-feb26-25-Marquee-New-3X"
+        BlurBackground: "https://assets.ballys.com/transform/BlurBackground/4c901602-85e2-41b4-99b6-ad7a928a5e6e/flash-match-on-feb26-25-Marquee-New-3X"
+      type: "image"
+      watermarked: 0
+      width: 750
+      videoPreviewURLs: []
+      tags: []
+      textMetaproperties: []
+      src: "https://assets.ballys.com/m/3611fa97c52c556b/webimage-flash-match-on-feb26-25-Marquee-New-3X.png"
+
+  - entryId: "243"
+    label: "Play Responsibly"
+    internalUrl: "/responsible-gaming"
+    image: "/api/content/JPJ-Unicorn-Background/background/scale-1/jpj-desktop-background.jpg"
+
+  - entryId: "123"
+    label: "Gamble Aware"
+    externalUrl: "https://www.gambleaware.org/"
+    image: "/api/content/JPJ-Unicorn-Background/background/scale-1/jpj-desktop-background.jpg"
+    bynderImage: {}
+    liveHidden: true

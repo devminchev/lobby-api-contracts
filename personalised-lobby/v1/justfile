@@ -1,0 +1,2 @@
+build:
+  npx @redocly/cli build-docs personalised-lobby.yml --output=../../public/personalised-lobby-v1.html

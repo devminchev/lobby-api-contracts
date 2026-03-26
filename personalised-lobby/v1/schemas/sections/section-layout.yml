@@ -1,0 +1,87 @@
+title: SectionLayout
+description: Section layout configuration
+type: object
+nullable: true
+properties:
+  header:
+    type: object
+    nullable: true
+    properties:
+      enabled:
+        type: boolean
+        nullable: true
+  show:
+    type: object
+    nullable: true
+    properties:
+      loggedIn:
+        type: boolean
+        nullable: true
+      loggedOut:
+        type: boolean
+        nullable: true
+  type:
+    type: string
+    nullable: true
+  className:
+    type: string
+    nullable: true
+  carousel:
+    type: object
+    nullable: true
+    properties:
+      customs:
+        type: object
+        nullable: true
+        properties:
+          size:
+            type: object
+            nullable: true
+            properties:
+              tall:
+                type: boolean
+                nullable: true
+              wide:
+                type: boolean
+                nullable: true
+          enabled:
+            type: boolean
+            nullable: true
+          itemsPerColumn:
+            type: number
+            nullable: true
+      settings:
+        type: object
+        nullable: true
+        properties:
+          autoplay:
+            type: boolean
+            nullable: true
+          slidesToShow:
+            type: number
+            nullable: true
+          slidesToScroll:
+            type: number
+            nullable: true
+  highlight:
+    type: object
+    nullable: true
+    properties:
+      enabled:
+        type: boolean
+        nullable: true
+      style:
+        type: object
+        nullable: true
+        properties:
+          backgroundColor:
+            type: string
+            nullable: true
+  jackpots:
+    type: array
+    nullable: true
+    items:
+      type: string
+      nullable: true
+example:
+  $ref: '../../examples/sections/section-layout.yml'

@@ -1,0 +1,52 @@
+description: Response of sections defined for a particular venture and category
+type: array
+nullable: true
+items:
+  type: object
+  nullable: true
+  properties:
+    href:
+      type: string
+      nullable: true
+    image:
+      type: string
+      nullable: true
+    name:
+      type: string
+      nullable: true
+    priorityOverride:
+      type: number
+      nullable: true
+    style:
+      type: string
+      nullable: true
+    title:
+      type: string
+      nullable: true
+    videoUrl:
+      type: string
+      nullable: true
+    sectionId:
+      type: string
+      nullable: true
+    entryId:
+      type: string
+    sectionContentType:
+      type: string
+    hasGames:
+      type: boolean
+    isPersonalized:
+      type: boolean
+    headlessJackpot:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+    slides:
+      $ref: './section-slides.yml'
+    layout:
+      $ref: './section-layout.yml'
+example:
+  $ref: '../../examples/sections/sections.yml'

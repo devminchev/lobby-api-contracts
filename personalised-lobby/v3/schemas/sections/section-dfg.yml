@@ -1,0 +1,38 @@
+title: IG Daily Free Game Section
+description: Section with daily free games
+required:
+  - entryId
+  - classification
+  - layoutType
+  - title
+properties:
+  entryId:
+    description: Unique id for the DFG section
+    type: string
+  classification:
+    description: Classification type of the section
+    type: string
+  title:
+    description: Localized title for the section
+    type: string
+  hasGames:
+    description: Flag to indicate if this section has games
+    type: boolean
+  media:
+    description: The media for the IG DFG Section
+  dynamicBackground:
+    description: dynamic background for the IG DFG Section
+  dynamicLogo:
+    description: dynamic logo for the IG DFG Section
+  bynderMedia:
+    description: Bynder media object
+    type: object
+  bynderDynamicBackground:
+    description: Bynder Dynamic Background object
+    type: object
+  bynderDynamicLogo:
+    description: Bynder Dyanmic Logo object
+    type: object
+  link:
+    description: A link for the media
+    type: string

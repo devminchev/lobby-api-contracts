@@ -1,0 +1,144 @@
+entryId: 1SC6Pyl5XFF1w8S4Y2uMzZ
+demoUrl: /service/game/demo/play-double-bubble-triple
+gameSkin: play-double-bubble-triple
+gameType: Slots
+title: Double Bubble Triple Jackpot
+howToPlayContent: <p>Choose your stake. Spin.</p>
+infoDetails: <p>Coin Size 1p - £10</p>
+infoImgUrlPattern: /api/content/gametiles/double-bubble-triple-jackpot/scale-s%s/dbtj-tile-r%s-w%s.jpg
+introductionContent: <p>Wilds, Multipliers, and 3 jackpots</p>
+maxBet: £10
+minBet: 1p
+name: play-double-bubble-triple
+realUrl: /service/game/play/play-double-bubble-triple
+representativeColor: "#40c37f"
+animationMedia: "animated"
+foregroundLogoMedia:
+  brandId: "F4D1429C-9A8C-4F26-AEEC595722828461"
+  copyright: null
+  dateCreated: "2025-02-25T15:10:26Z"
+  dateModified: "2025-02-25T15:10:26Z"
+  datePublished: "2025-02-25T15:09:41Z"
+  description: "asset description"
+  extension:
+    - "jpg"
+  height: 372
+  id: "4C901602-85E2-41B4-99B6AD7A928A5E6E"
+  isPublic: 0
+  limited: 0
+  name: "flash-match-on-feb26-25-Marquee-New-3X"
+  orientation: "landscape"
+  original: null
+  thumbnails:
+    webimage: "https://assets.ballys.com/m/3611fa97c52c556b/webimage-flash-match-on-feb26-25-Marquee-New-3X.png"
+    thul: "https://assets.ballys.com/m/3611fa97c52c556b/thul-flash-match-on-feb26-25-Marquee-New-3X.png"
+    mini: "https://assets.ballys.com/m/3611fa97c52c556b/mini-flash-match-on-feb26-25-Marquee-New-3X.png"
+    LPhone600x1200: "https://assets.ballys.com/transform/LPhone600x1200/4c901602-85e2-41b4-99b6-ad7a928a5e6e/flash-match-on-feb26-25-Marquee-New-3X"
+    transformBaseUrl: "https://assets.ballys.com/transform/4c901602-85e2-41b4-99b6-ad7a928a5e6e/flash-match-on-feb26-25-Marquee-New-3X"
+    JPJ_Thumbnail: "https://assets.ballys.com/transform/JPJ_Thumbnail/4c901602-85e2-41b4-99b6-ad7a928a5e6e/flash-match-on-feb26-25-Marquee-New-3X"
+    BlurBackground: "https://assets.ballys.com/transform/BlurBackground/4c901602-85e2-41b4-99b6-ad7a928a5e6e/flash-match-on-feb26-25-Marquee-New-3X"
+  type: "image"
+  watermarked: 0
+  width: 750
+  videoPreviewURLs: []
+  tags: []
+  textMetaproperties: []
+  src: "https://assets.ballys.com/m/3611fa97c52c556b/webimage-flash-match-on-feb26-25-Marquee-New-3X.png"
+backgroundMedia:
+  brandId: "F4D1429C-9A8C-4F26-AEEC595722828461"
+  copyright: null
+  dateCreated: "2025-02-25T15:10:26Z"
+  dateModified: "2025-02-25T15:10:26Z"
+  datePublished: "2025-02-25T15:09:41Z"
+  description: "asset description"
+  extension:
+    - "jpg"
+  height: 372
+  id: "4C901602-85E2-41B4-99B6AD7A928A5E6E"
+  isPublic: 0
+  limited: 0
+  name: "flash-match-on-feb26-25-Marquee-New-3X"
+  orientation: "landscape"
+  original: null
+  thumbnails:
+    webimage: "https://assets.ballys.com/m/3611fa97c52c556b/webimage-flash-match-on-feb26-25-Marquee-New-3X.png"
+    thul: "https://assets.ballys.com/m/3611fa97c52c556b/thul-flash-match-on-feb26-25-Marquee-New-3X.png"
+    mini: "https://assets.ballys.com/m/3611fa97c52c556b/mini-flash-match-on-feb26-25-Marquee-New-3X.png"
+    LPhone600x1200: "https://assets.ballys.com/transform/LPhone600x1200/4c901602-85e2-41b4-99b6-ad7a928a5e6e/flash-match-on-feb26-25-Marquee-New-3X"
+    transformBaseUrl: "https://assets.ballys.com/transform/4c901602-85e2-41b4-99b6-ad7a928a5e6e/flash-match-on-feb26-25-Marquee-New-3X"
+    JPJ_Thumbnail: "https://assets.ballys.com/transform/JPJ_Thumbnail/4c901602-85e2-41b4-99b6-ad7a928a5e6e/flash-match-on-feb26-25-Marquee-New-3X"
+    BlurBackground: "https://assets.ballys.com/transform/BlurBackground/4c901602-85e2-41b4-99b6-ad7a928a5e6e/flash-match-on-feb26-25-Marquee-New-3X"
+  type: "image"
+  watermarked: 0
+  width: 750
+  videoPreviewURLs: []
+  tags: []
+  textMetaproperties: []
+  src: "https://assets.ballys.com/m/3611fa97c52c556b/webimage-flash-match-on-feb26-25-Marquee-New-3X.png"
+loggedOutAnimationMedia: "default"
+loggedOutForegroundLogoMedia:
+  brandId: "F4D1429C-9A8C-4F26-AEEC595722828461"
+  copyright: null
+  dateCreated: "2025-02-25T15:10:26Z"
+  dateModified: "2025-02-25T15:10:26Z"
+  datePublished: "2025-02-25T15:09:41Z"
+  description: "asset description"
+  extension:
+    - "jpg"
+  height: 372
+  id: "4C901602-85E2-41B4-99B6AD7A928A5E6E"
+  isPublic: 0
+  limited: 0
+  name: "flash-match-on-feb26-25-Marquee-New-3X"
+  orientation: "landscape"
+  original: null
+  thumbnails:
+    webimage: "https://assets.ballys.com/m/3611fa97c52c556b/webimage-flash-match-on-feb26-25-Marquee-New-3X.png"
+    thul: "https://assets.ballys.com/m/3611fa97c52c556b/thul-flash-match-on-feb26-25-Marquee-New-3X.png"
+    mini: "https://assets.ballys.com/m/3611fa97c52c556b/mini-flash-match-on-feb26-25-Marquee-New-3X.png"
+    LPhone600x1200: "https://assets.ballys.com/transform/LPhone600x1200/4c901602-85e2-41b4-99b6-ad7a928a5e6e/flash-match-on-feb26-25-Marquee-New-3X"
+    transformBaseUrl: "https://assets.ballys.com/transform/4c901602-85e2-41b4-99b6-ad7a928a5e6e/flash-match-on-feb26-25-Marquee-New-3X"
+    JPJ_Thumbnail: "https://assets.ballys.com/transform/JPJ_Thumbnail/4c901602-85e2-41b4-99b6-ad7a928a5e6e/flash-match-on-feb26-25-Marquee-New-3X"
+    BlurBackground: "https://assets.ballys.com/transform/BlurBackground/4c901602-85e2-41b4-99b6-ad7a928a5e6e/flash-match-on-feb26-25-Marquee-New-3X"
+  type: "image"
+  watermarked: 0
+  width: 750
+  videoPreviewURLs: []
+  tags: []
+  textMetaproperties: []
+  src: "https://assets.ballys.com/m/3611fa97c52c556b/webimage-flash-match-on-feb26-25-Marquee-New-3X.png"
+loggedOutBackgroundMedia:
+  brandId: "F4D1429C-9A8C-4F26-AEEC595722828461"
+  copyright: null
+  dateCreated: "2025-02-25T15:10:26Z"
+  dateModified: "2025-02-25T15:10:26Z"
+  datePublished: "2025-02-25T15:09:41Z"
+  description: "asset description"
+  extension:
+    - "jpg"
+  height: 372
+  id: "4C901602-85E2-41B4-99B6AD7A928A5E6E"
+  isPublic: 0
+  limited: 0
+  name: "flash-match-on-feb26-25-Marquee-New-3X"
+  orientation: "landscape"
+  original: null
+  thumbnails:
+    webimage: "https://assets.ballys.com/m/3611fa97c52c556b/webimage-flash-match-on-feb26-25-Marquee-New-3X.png"
+    thul: "https://assets.ballys.com/m/3611fa97c52c556b/thul-flash-match-on-feb26-25-Marquee-New-3X.png"
+    mini: "https://assets.ballys.com/m/3611fa97c52c556b/mini-flash-match-on-feb26-25-Marquee-New-3X.png"
+    LPhone600x1200: "https://assets.ballys.com/transform/LPhone600x1200/4c901602-85e2-41b4-99b6-ad7a928a5e6e/flash-match-on-feb26-25-Marquee-New-3X"
+    transformBaseUrl: "https://assets.ballys.com/transform/4c901602-85e2-41b4-99b6-ad7a928a5e6e/flash-match-on-feb26-25-Marquee-New-3X"
+    JPJ_Thumbnail: "https://assets.ballys.com/transform/JPJ_Thumbnail/4c901602-85e2-41b4-99b6-ad7a928a5e6e/flash-match-on-feb26-25-Marquee-New-3X"
+    BlurBackground: "https://assets.ballys.com/transform/BlurBackground/4c901602-85e2-41b4-99b6-ad7a928a5e6e/flash-match-on-feb26-25-Marquee-New-3X"
+  type: "image"
+  watermarked: 0
+  width: 750
+  videoPreviewURLs: []
+  tags: []
+  textMetaproperties: []
+  src: "https://assets.ballys.com/m/3611fa97c52c556b/webimage-flash-match-on-feb26-25-Marquee-New-3X.png"
+funPanelGame:
+  defaultCategory: contract-test
+showNetPosition: true
+liveHidden: true

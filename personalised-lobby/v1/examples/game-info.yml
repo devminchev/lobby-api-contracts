@@ -1,0 +1,17 @@
+demoUrl: /service/game/demo/play-double-bubble-triple
+gameSkin: play-double-bubble-triple
+howToPlayContent: <p>Choose your stake. Spin.</p>
+infoDetails: <p>Coin Size 1p - £10</p>
+infoImgUrlPattern: /api/content/gametiles/double-bubble-triple-jackpot/scale-s%s/dbtj-tile-r%s-w%s.jpg
+introductionContent: <p>Wilds, Multipliers, and 3 jackpots</p>
+maxBet: £10
+minBet: 1p
+name: play-double-bubble-triple
+realUrl: /service/game/play/play-double-bubble-triple
+representativeColor: "#40c37f"
+title: Double Bubble Triple Jackpot
+backgroundImage: contract-test
+funPanelGame:
+  defaultCategory: contract-test
+showNetPosition: true
+entryId: 1SC6Pyl5XFF1w8S4Y2uMzZ

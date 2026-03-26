@@ -1,0 +1,26 @@
+- backgroundImgUrl: test-data
+  icons:
+    - format: test-data
+      pattern: test-data
+  id: homepage
+  name: homepage
+  entryId: 50wRdXFn5dk6pqfNcB6oL5
+  desktop: true
+  phone: true
+  tablet: true
+  slug: test-data
+  title: test-data
+  url: test-data
+  backgroundColor: test-color
+- backgroundImgUrl: test-data
+  backgroundColor: test-color
+  icons:
+    - format: test-data
+      pattern: test-data
+  id: slots
+  name: category
+  entryId: 1SC6Pyl5XFF1w8S4Y2uMzZ
+  slug: test-data
+  title: test-data
+  url: test-data
+  availability: ["native-*"]

@@ -1,0 +1,110 @@
+title: SuggestedGamesResponse
+description: Response for suggested-for-you games as per memberId.
+type: array
+items:
+  type: object
+  required:
+    - name
+    - gameSkin
+    - realUrl
+  properties:
+    shouldConsiderMobile:
+      description: Flag indicating if mobile-specific fields should be used.
+      type: boolean
+    name:
+      description: Game name, either mobile or desktop based on `shouldConsiderMobile`.
+      type: string
+    gameSkin:
+      description: Unique identifier of the game (legacy), either mobile or desktop based on `shouldConsiderMobile`.
+      type: string
+    realUrl:
+      description: URL used to access game, either mobile or desktop based on `shouldConsiderMobile`.
+      type: string
+    demoUrl:
+      description: Path to demo, either mobile or desktop based on `shouldConsiderMobile`.
+      type: string
+      nullable: true
+    # Additional properties as defined previously, marked as nullable where applicable
+    dfgWeeklyImgUrlPattern:
+      description: Path to the DFG game image
+      type: string
+      nullable: true
+    imgUrlPattern:
+      description: Hero image for the game information screen
+      type: string
+      nullable: true
+    loggedOutImgUrlPattern:
+      description: Path to the game image (for logged out users)
+      type: string
+      nullable: true
+    progressiveBackgroundColor:
+      description: Progressive jackpot background colour
+      type: string
+      nullable: true
+    isProgressiveJackpot:
+      description: Is there a progressive jackpot for the game?
+      type: boolean
+      nullable: true
+    representativeColor:
+      description: Colour associated with a game for backgrounds and other UI purposes
+      type: string
+      nullable: true
+    videoUrlPattern:
+      description: Path to the game video
+      type: string
+      nullable: true
+    tags:
+      description: Tags associated with the game
+      type: array
+      items:
+        type: string
+      nullable: true
+    sash:
+      description: Configuration data for the game display
+      type: string
+      nullable: true
+    entryId:
+      description: The unique entry ID for the game
+      type: string
+      nullable: true
+    webComponentData:
+      description: Available only for bingo games
+      type: object
+      nullable: true
+
+  oneOf:
+    - description: Mobile-specific fields
+      properties:
+        name:
+          description: Game name for mobile
+          type: string
+        gameSkin:
+          description: Unique identifier of the game (mobile version)
+          type: string
+        realUrl:
+          description: URL used to access game (mobile version)
+          type: string
+        demoUrl:
+          description: Path to demo (mobile version)
+          type: string
+          nullable: true
+    - description: desktop fields
+      properties:
+        name:
+          description: Game name (desktop)
+          type: string
+        gameSkin:
+          description: Unique identifier of the game (desktop version)
+          type: string
+        realUrl:
+          description: URL used to access game (desktop version)
+          type: string
+        demoUrl:
+          description: Path to demo (desktop version)
+          type: string
+          nullable: true
+
+
+
+example:
+  $ref: '../examples/suggested-games.yml'

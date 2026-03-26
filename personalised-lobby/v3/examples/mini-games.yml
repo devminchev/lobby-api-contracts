@@ -1,0 +1,168 @@
+- entryId: 3V7Hsob7cx3ON0B73omXQH
+  title: Play'n Go
+  name: play-and-go
+  games:
+  - entryId: 5RFJtBgfmSqep534sH16EL
+    name: play-png-book-of-dead
+    title: PNG_BOOK_OF_DEAD
+    demoUrl: /service/game/demo/play-png-book-of-dead
+    realUrl: /service/game/play/play-png-book-of-dead
+    gameSkin: PNG_BOOK_OF_DEAD
+    representativeColor: "#DDC679"
+    imgUrlPattern: "/api/content/gametiles/double-bubble-triple-jackpot/scale-s%s/dbtj-tile-r%s-w%s.jpg"
+    animationMedia: default
+    foregroundLogoMedia:
+      id: "2A1E8A76-409F-4AC4-89D0946829B57C42"
+      src: "https://assets.ballys.com/m/50300e6d8d2c79a6/webimage-jackpotjoy-big-bass-bonanza-bynder-1914x1263.png"
+      name: "jackpotjoy-big-bass-bonanza-bynder-1914x1263"
+      tags: []
+      type: "image"
+      width: 1914
+      height: 1263
+      archive: 0
+      brandId: "F4D1429C-9A8C-4F26-AEEC595722828461"
+      limited: 0
+      fileSize: 3250891
+      isPublic: 0
+      original: null
+      copyright: null
+      extension:
+        - "png"
+      thumbnails:
+        mini: "https://assets.ballys.com/m/50300e6d8d2c79a6/mini-jackpotjoy-big-bass-bonanza-bynder-1914x1263.png"
+        thul: "https://assets.ballys.com/m/50300e6d8d2c79a6/thul-jackpotjoy-big-bass-bonanza-bynder-1914x1263.png"
+        webimage: "https://assets.ballys.com/m/50300e6d8d2c79a6/webimage-jackpotjoy-big-bass-bonanza-bynder-1914x1263.png"
+        JPJ_Thumbnail: "https://assets.ballys.com/transform/JPJ_Thumbnail/2a1e8a76-409f-4ac4-89d0-946829b57c42/jackpotjoy-big-bass-bonanza-bynder-1914x1263"
+        BlurBackground: "https://assets.ballys.com/transform/BlurBackground/2a1e8a76-409f-4ac4-89d0-946829b57c42/jackpotjoy-big-bass-bonanza-bynder-1914x1263"
+        LPhone600x1200: "https://assets.ballys.com/transform/LPhone600x1200/2a1e8a76-409f-4ac4-89d0-946829b57c42/jackpotjoy-big-bass-bonanza-bynder-1914x1263"
+        transformBaseUrl: "https://assets.ballys.com/transform/2a1e8a76-409f-4ac4-89d0-946829b57c42/jackpotjoy-big-bass-bonanza-bynder-1914x1263"
+      dateCreated: "2025-05-08T09:40:18Z"
+      description: null
+      orientation: "landscape"
+      watermarked: 0
+      dateModified: "2025-05-08T10:52:04Z"
+      datePublished: "2025-05-08T09:38:38Z"
+    backgroundMedia:
+      id: "2A1E8A76-409F-4AC4-89D0946829B57C42"
+      src: "https://assets.ballys.com/m/50300e6d8d2c79a6/webimage-jackpotjoy-big-bass-bonanza-bynder-1914x1263.png"
+      name: "jackpotjoy-big-bass-bonanza-bynder-1914x1263"
+      tags: []
+      type: "image"
+      width: 1914
+      height: 1263
+      archive: 0
+      brandId: "F4D1429C-9A8C-4F26-AEEC595722828461"
+      limited: 0
+      fileSize: 3250891
+      isPublic: 0
+      original: null
+      copyright: null
+      extension:
+        - "png"
+      thumbnails:
+        mini: "https://assets.ballys.com/m/50300e6d8d2c79a6/mini-jackpotjoy-big-bass-bonanza-bynder-1914x1263.png"
+        thul: "https://assets.ballys.com/m/50300e6d8d2c79a6/thul-jackpotjoy-big-bass-bonanza-bynder-1914x1263.png"
+        webimage: "https://assets.ballys.com/m/50300e6d8d2c79a6/webimage-jackpotjoy-big-bass-bonanza-bynder-1914x1263.png"
+        JPJ_Thumbnail: "https://assets.ballys.com/transform/JPJ_Thumbnail/2a1e8a76-409f-4ac4-89d0-946829b57c42/jackpotjoy-big-bass-bonanza-bynder-1914x1263"
+        BlurBackground: "https://assets.ballys.com/transform/BlurBackground/2a1e8a76-409f-4ac4-89d0-946829b57c42/jackpotjoy-big-bass-bonanza-bynder-1914x1263"
+        LPhone600x1200: "https://assets.ballys.com/transform/LPhone600x1200/2a1e8a76-409f-4ac4-89d0-946829b57c42/jackpotjoy-big-bass-bonanza-bynder-1914x1263"
+        transformBaseUrl: "https://assets.ballys.com/transform/2a1e8a76-409f-4ac4-89d0-946829b57c42/jackpotjoy-big-bass-bonanza-bynder-1914x1263"
+      dateCreated: "2025-05-08T09:40:18Z"
+      description: null
+      orientation: "landscape"
+      watermarked: 0
+      dateModified: "2025-05-08T10:52:04Z"
+      datePublished: "2025-05-08T09:38:38Z"
+    tags: ['new', 'exclusive']
+  - entryId: 6vA4OS1fnjYcj4fc8DjY5P
+    name: play-png-gargantoonz
+    title: PNG_GARGANTOONZ\
+    demoUrl: /service/game/demo/play-png-gargantoonz
+    realUrl: /service/game/play/play-png-gargantoonz
+    gameSkin: PNG_GARGANTOONZ
+    representativeColor: "#04140D"
+  layoutType: carousel-a
+- entryId: 41w6yQ89FWW5y00ccGperJ
+  title: Spotlight
+  name: spotlight
+  games:
+  - entryId: 5NKtO51RjyJOW7CVhLcSem
+    name: play-push-big-bite
+    title: PUSH_BIG_BITE
+    demoUrl: /service/game/demo/play-push-big-bite
+    realUrl: /service/game/play/play-push-big-bite
+    gameSkin: PUSH_BIG_BITE
+    representativeColor: "#69ADBC"
+    imgUrlPattern: "/api/content/gametiles/double-bubble-megaways-logged-out/scale-s%s/double-bubble-megaways-tile-r%s-w%s.jpg"
+    animationMedia: default
+    foregroundLogoMedia:
+      id: "2A1E8A76-409F-4AC4-89D0946829B57C42"
+      src: "https://assets.ballys.com/m/50300e6d8d2c79a6/webimage-jackpotjoy-big-bass-bonanza-bynder-1914x1263.png"
+      name: "jackpotjoy-big-bass-bonanza-bynder-1914x1263"
+      tags: []
+      type: "image"
+      width: 1914
+      height: 1263
+      archive: 0
+      brandId: "F4D1429C-9A8C-4F26-AEEC595722828461"
+      limited: 0
+      fileSize: 3250891
+      isPublic: 0
+      original: null
+      copyright: null
+      extension:
+        - "png"
+      thumbnails:
+        mini: "https://assets.ballys.com/m/50300e6d8d2c79a6/mini-jackpotjoy-big-bass-bonanza-bynder-1914x1263.png"
+        thul: "https://assets.ballys.com/m/50300e6d8d2c79a6/thul-jackpotjoy-big-bass-bonanza-bynder-1914x1263.png"
+        webimage: "https://assets.ballys.com/m/50300e6d8d2c79a6/webimage-jackpotjoy-big-bass-bonanza-bynder-1914x1263.png"
+        JPJ_Thumbnail: "https://assets.ballys.com/transform/JPJ_Thumbnail/2a1e8a76-409f-4ac4-89d0-946829b57c42/jackpotjoy-big-bass-bonanza-bynder-1914x1263"
+        BlurBackground: "https://assets.ballys.com/transform/BlurBackground/2a1e8a76-409f-4ac4-89d0-946829b57c42/jackpotjoy-big-bass-bonanza-bynder-1914x1263"
+        LPhone600x1200: "https://assets.ballys.com/transform/LPhone600x1200/2a1e8a76-409f-4ac4-89d0-946829b57c42/jackpotjoy-big-bass-bonanza-bynder-1914x1263"
+        transformBaseUrl: "https://assets.ballys.com/transform/2a1e8a76-409f-4ac4-89d0-946829b57c42/jackpotjoy-big-bass-bonanza-bynder-1914x1263"
+      dateCreated: "2025-05-08T09:40:18Z"
+      description: null
+      orientation: "landscape"
+      watermarked: 0
+      dateModified: "2025-05-08T10:52:04Z"
+      datePublished: "2025-05-08T09:38:38Z"
+    backgroundMedia:
+      id: "2A1E8A76-409F-4AC4-89D0946829B57C42"
+      src: "https://assets.ballys.com/m/50300e6d8d2c79a6/webimage-jackpotjoy-big-bass-bonanza-bynder-1914x1263.png"
+      name: "jackpotjoy-big-bass-bonanza-bynder-1914x1263"
+      tags: []
+      type: "image"
+      width: 1914
+      height: 1263
+      archive: 0
+      brandId: "F4D1429C-9A8C-4F26-AEEC595722828461"
+      limited: 0
+      fileSize: 3250891
+      isPublic: 0
+      original: null
+      copyright: null
+      extension:
+        - "png"
+      thumbnails:
+        mini: "https://assets.ballys.com/m/50300e6d8d2c79a6/mini-jackpotjoy-big-bass-bonanza-bynder-1914x1263.png"
+        thul: "https://assets.ballys.com/m/50300e6d8d2c79a6/thul-jackpotjoy-big-bass-bonanza-bynder-1914x1263.png"
+        webimage: "https://assets.ballys.com/m/50300e6d8d2c79a6/webimage-jackpotjoy-big-bass-bonanza-bynder-1914x1263.png"
+        JPJ_Thumbnail: "https://assets.ballys.com/transform/JPJ_Thumbnail/2a1e8a76-409f-4ac4-89d0-946829b57c42/jackpotjoy-big-bass-bonanza-bynder-1914x1263"
+        BlurBackground: "https://assets.ballys.com/transform/BlurBackground/2a1e8a76-409f-4ac4-89d0-946829b57c42/jackpotjoy-big-bass-bonanza-bynder-1914x1263"
+        LPhone600x1200: "https://assets.ballys.com/transform/LPhone600x1200/2a1e8a76-409f-4ac4-89d0-946829b57c42/jackpotjoy-big-bass-bonanza-bynder-1914x1263"
+        transformBaseUrl: "https://assets.ballys.com/transform/2a1e8a76-409f-4ac4-89d0-946829b57c42/jackpotjoy-big-bass-bonanza-bynder-1914x1263"
+      dateCreated: "2025-05-08T09:40:18Z"
+      description: null
+      orientation: "landscape"
+      watermarked: 0
+      dateModified: "2025-05-08T10:52:04Z"
+      datePublished: "2025-05-08T09:38:38Z"
+    tags: ['new', 'exclusive']
+  - entryId: 7ATwrxVWELVidna9ugbxs5
+    name: play-bp-king-kong-cash-even-bigger-bananas-2-rapid-fire
+    title: BP_KING_KONG_CASH_EVEN_BIGGER_BANANAS_2_RAPID_FIRE
+    demoUrl: /service/game/demo/play-bp-king-kong-cash-even-bigger-bananas-2-rapid-fire
+    realUrl: /service/game/play/play-bp-king-kong-cash-even-bigger-bananas-2-rapid-fire
+    gameSkin: BP_KING_KONG_CASH_EVEN_BIGGER_BANANAS_2_RAPID_FIRE
+    representativeColor: "#102E22"
+  layoutType: carousel-a

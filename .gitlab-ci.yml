@@ -1,0 +1,1237 @@
+default:
+  tags:
+    - deploy-small
+
+
+# ---------------------------------------------------------------------------- #
+#                                   VARIABLES                                  #
+# ---------------------------------------------------------------------------- #
+
+variables:
+  REPOSITORY: lobby-contracts
+  # Path to contracts - modify this path pattern based on your repository structure
+  CONTRACTS_PATH: "personalised-lobby"
+  CONTRACT_VALIDATOR_IMAGE: "gamesys-native-docker-build.artifactory.gamesys.co.uk/contractor:latest"
+  # The path pattern used to identify contract files
+  CONTRACT_FILE_PATTERN: "*.{yaml,yml,json,ts}"
+  # API Gateway configuration
+  API_GATEWAY_URL: "https://genaigateway.ballys.com"
+  # Log level
+  LOG_LEVEL: "info"
+  # Default branch to compare against when detecting changes
+  COMPARE_TARGET_BRANCH: "main"
+  PRISM_SERVER_TIMEOUT: 30
+  # Main contract file name pattern
+  MAIN_CONTRACT_FILE_NAME: "personalised-lobby.yml"
+
+# ---------------------------------------------------------------------------- #
+#                               PIPELINE INCLUDES                              #
+# ---------------------------------------------------------------------------- #
+
+include:
+
+# ---------------------------------- NATIVE ---------------------------------- #
+
+  - project: 'excite/native/templates/pipelines'
+    ref: main
+    file: 'common/vars.gitlab-ci.yml'
+
+# ---------------------------------------------------------------------------- #
+#                                    STAGES                                    #
+# ---------------------------------------------------------------------------- #
+
+stages:
+  - detect
+  - validate
+  - docs
+
+# ---------------------------------------------------------------------------- #
+#                               CONTRACT VALIDATION                            #
+# ---------------------------------------------------------------------------- #
+
+# Detect which contract files changed
+detect_changes:
+  stage: detect
+  image: ${DOCKERHUB_PROXY}/alpine:latest
+  script:
+    - |
+      # Install git to detect changes
+      apk add --no-cache git
+
+      # Get all changed files
+      echo "Detecting changed files..."
+
+      # Force comparison with a specific branch if specified
+      if [ -n "$FORCE_COMPARE_BRANCH" ]; then
+        echo "Forced comparison with branch: $FORCE_COMPARE_BRANCH"
+        git fetch origin $FORCE_COMPARE_BRANCH
+        CHANGED_FILES=$(git diff --name-only origin/$FORCE_COMPARE_BRANCH $CI_COMMIT_SHA)
+      # For merge requests, compare against the target branch
+      elif [ "$CI_PIPELINE_SOURCE" = "merge_request_event" ]; then
+        echo "Merge request detected - comparing with target branch: $CI_MERGE_REQUEST_TARGET_BRANCH_NAME"
+        git fetch origin $CI_MERGE_REQUEST_TARGET_BRANCH_NAME
+        CHANGED_FILES=$(git diff --name-only origin/$CI_MERGE_REQUEST_TARGET_BRANCH_NAME $CI_COMMIT_SHA)
+      # For push to a branch, compare with its upstream equivalent
+      elif [ -n "$CI_COMMIT_BEFORE_SHA" ] && [ "$CI_COMMIT_BEFORE_SHA" != "0000000000000000000000000000000000000000" ]; then
+        echo "Regular push detected - comparing with previous SHA"
+        CHANGED_FILES=$(git diff --name-only $CI_COMMIT_BEFORE_SHA $CI_COMMIT_SHA)
+      # If no other conditions are met, compare with the default target branch
+      else
+        echo "Using default comparison with target branch: $COMPARE_TARGET_BRANCH"
+        git fetch origin $COMPARE_TARGET_BRANCH
+        CHANGED_FILES=$(git diff --name-only origin/$COMPARE_TARGET_BRANCH $CI_COMMIT_SHA)
+      fi
+
+      echo "All changed files:"
+      echo "$CHANGED_FILES"
+
+      # Filter for contract files using the configured pattern
+      CONTRACT_FILES=$(echo "$CHANGED_FILES" | grep -E "${CONTRACTS_PATH}/[^/]+/${CONTRACT_FILE_PATTERN}" || true)
+
+      if [ -z "$CONTRACT_FILES" ]; then
+        echo "No contract files changed."
+        # Set to explicit empty array instead of empty string
+        echo "CHANGED_CONTRACT_FILES=[]" > changed_files.env
+        exit 0
+      fi
+
+      echo "Changed contract files:"
+      echo "$CONTRACT_FILES"
+
+      # Convert newline-separated files into a proper array
+      # Remove any quotes and escape spaces in filenames
+      CONTRACT_FILES_ESCAPED=$(echo "$CONTRACT_FILES" | sed -e 's/ /\\ /g' | tr '\n' ' ')
+
+      # Save the CHANGED_FILES to be used in the next stage
+      echo "CHANGED_CONTRACT_FILES=$CONTRACT_FILES_ESCAPED" > changed_files.env
+  artifacts:
+    reports:
+      dotenv: changed_files.env
+
+# Validate changed contract files
+validate_contracts:
+  stage: validate
+  image: ${CONTRACT_VALIDATOR_IMAGE}
+  script:
+    - |
+      echo "Running contract validation for changed files"
+
+      # Get list of changed files from git to determine if we need to run validation
+      if [ "$CI_PIPELINE_SOURCE" = "merge_request_event" ]; then
+        echo "Merge request detected - checking files changed in MR"
+        git fetch origin $CI_MERGE_REQUEST_TARGET_BRANCH_NAME
+        CHANGED_FILES=$(git diff --name-only origin/$CI_MERGE_REQUEST_TARGET_BRANCH_NAME $CI_COMMIT_SHA)
+      elif [ -n "$CI_COMMIT_BEFORE_SHA" ] && [ "$CI_COMMIT_BEFORE_SHA" != "0000000000000000000000000000000000000000" ]; then
+        echo "Regular push detected - checking files changed in commit"
+        CHANGED_FILES=$(git diff --name-only $CI_COMMIT_BEFORE_SHA $CI_COMMIT_SHA)
+      elif [ -n "$FORCE_COMPARE_BRANCH" ]; then
+        echo "Using forced comparison branch: $FORCE_COMPARE_BRANCH"
+        git fetch origin $FORCE_COMPARE_BRANCH
+        CHANGED_FILES=$(git diff --name-only origin/$FORCE_COMPARE_BRANCH $CI_COMMIT_SHA)
+      else
+        echo "Using default comparison with target branch: $COMPARE_TARGET_BRANCH"
+        git fetch origin $COMPARE_TARGET_BRANCH
+        CHANGED_FILES=$(git diff --name-only origin/$COMPARE_TARGET_BRANCH $CI_COMMIT_SHA)
+      fi
+
+      # Check if any contract-related files changed
+      CONTRACT_RELATED_CHANGES=$(echo "$CHANGED_FILES" | grep -E "\.ya?ml$" | grep -E "${CONTRACTS_PATH}" || true)
+
+      if [ -z "$CONTRACT_RELATED_CHANGES" ]; then
+        echo "No contract-related files found among changed files. Skipping validation."
+        exit 0
+      fi
+
+      echo "Found changed contract-related files:"
+      echo "$CONTRACT_RELATED_CHANGES"
+
+      # Determine which versions were affected by the changes
+      echo "Identifying affected contract versions..."
+      AFFECTED_VERSIONS=()
+
+      # Check if v1 files changed
+      if echo "$CONTRACT_RELATED_CHANGES" | grep -q "${CONTRACTS_PATH}/v1/"; then
+        echo "v1 contract files were modified"
+        AFFECTED_VERSIONS+=("v1")
+      fi
+
+      # Check if v3 files changed
+      if echo "$CONTRACT_RELATED_CHANGES" | grep -q "${CONTRACTS_PATH}/v3/"; then
+        echo "v3 contract files were modified"
+        AFFECTED_VERSIONS+=("v3")
+      fi
+
+      if [ ${#AFFECTED_VERSIONS[@]} -eq 0 ]; then
+        echo "No known contract versions were affected. Skipping validation."
+        exit 0
+      fi
+
+      # Create a results file and initialize failed contracts file with full path
+      CURRENT_DIR=$(pwd)
+      FAILED_CONTRACTS_PATH="${CURRENT_DIR}/failed_contracts.txt"
+      echo "{}" > validation_result.json
+
+      # Initialize failed contracts file with a clear header
+      echo "# Failed Contracts List" > "$FAILED_CONTRACTS_PATH"
+      echo "# Any contracts below this line failed validation and will be auto-fixed" >> "$FAILED_CONTRACTS_PATH"
+      echo "Creating failed contracts file at: $FAILED_CONTRACTS_PATH"
+
+      # Set exit code
+      EXIT_CODE=0
+      FAILURES_COUNT=0
+
+      # Only validate the main entry point files for affected versions
+      for VERSION in "${AFFECTED_VERSIONS[@]}"; do
+        MAIN_CONTRACT_FILE="${CONTRACTS_PATH}/${VERSION}/personalised-lobby.yml"
+
+        echo "Validating main contract file for ${VERSION}: ${MAIN_CONTRACT_FILE}"
+
+        if [ ! -f "$MAIN_CONTRACT_FILE" ]; then
+          echo "Error: Main contract file not found at ${MAIN_CONTRACT_FILE}"
+          continue
+        fi
+
+        # Run the validation on the main contract file
+        deno run --allow-read --allow-net --allow-env /app/src/contracts/validate-contract.ts --schema-only "$MAIN_CONTRACT_FILE"
+
+        # Store the validation result
+        VALIDATION_RESULT=$?
+
+        if [ $VALIDATION_RESULT -eq 0 ]; then
+          echo "Contract validation passed for $MAIN_CONTRACT_FILE"
+        else
+          echo "Contract validation failed for $MAIN_CONTRACT_FILE"
+          FAILURES_COUNT=$((FAILURES_COUNT+1))
+
+          # Print debug info about the contract structure
+          echo "Displaying contract structure for debugging:"
+          echo "----------------------------------------"
+          head -20 "$MAIN_CONTRACT_FILE"
+          echo "----------------------------------------"
+
+          EXIT_CODE=1
+
+          # Store the file that failed validation for the fix job
+          echo "$MAIN_CONTRACT_FILE" >> "$FAILED_CONTRACTS_PATH"
+          echo "Added failed contract to list: $MAIN_CONTRACT_FILE"
+        fi
+      done
+
+      # Show content of failed contracts file for debugging
+      echo "FAILURES_COUNT: $FAILURES_COUNT"
+      echo "Failed contracts file contents ($FAILED_CONTRACTS_PATH):"
+      cat "$FAILED_CONTRACTS_PATH" || echo "Failed to read file"
+      ls -la "$FAILED_CONTRACTS_PATH" || echo "Failed to list file"
+
+      # Count real failures (non-comment, non-empty lines)
+      REAL_FAILURES=$(grep -v "^#" "$FAILED_CONTRACTS_PATH" | grep -v "^$" | wc -l)
+      echo "Number of real failures in file: $REAL_FAILURES (should match FAILURES_COUNT: $FAILURES_COUNT)"
+
+      # Make sure failed_contracts.txt is readable by everyone
+      chmod 644 "$FAILED_CONTRACTS_PATH"
+
+      # Generate a summary report
+      deno run --allow-read /app/src/utils/pretty-print-results.ts > validation_summary.txt
+
+      # Copy the failed contracts file to a known location that's easier to reference
+      echo "Copying failed_contracts.txt to /tmp/failed_contracts.txt for easier access"
+      cp "$FAILED_CONTRACTS_PATH" /tmp/failed_contracts.txt || true
+      ls -la /tmp/failed_contracts.txt || true
+
+      # More debug checks
+      if [ $EXIT_CODE -eq 1 ]; then
+        echo "Validation failed. Checking failed contract file:"
+        echo "File size:"
+        du -h "$FAILED_CONTRACTS_PATH" || echo "Cannot get file size"
+        echo "File permissions:"
+        ls -la "$FAILED_CONTRACTS_PATH" || echo "Cannot get file permissions"
+        echo "File content (with line numbers):"
+        cat -n "$FAILED_CONTRACTS_PATH" || echo "Cannot display file content"
+        echo "Real failures detected: $REAL_FAILURES"
+      fi
+
+      # Final check to ensure failures are recorded correctly
+      if [ $FAILURES_COUNT -gt 0 ] && [ $REAL_FAILURES -eq 0 ]; then
+        echo "WARNING: Validation detected $FAILURES_COUNT failures but the failed_contracts.txt file doesn't contain any contract paths!"
+        echo "This will cause the fix job to do nothing. Adding a dummy entry for troubleshooting:"
+        echo "# WARNING: Failed to record actual failed contracts, please check logs" >> "$FAILED_CONTRACTS_PATH"
+      fi
+
+      exit ${EXIT_CODE}
+  variables:
+    CONFIG_PATH: "./config.json"
+    API_GATEWAY_TOKEN: ${API_GATEWAY_TOKEN}
+    API_GATEWAY_URL: ${API_GATEWAY_URL}
+  artifacts:
+    paths:
+      - "validation_result.json"
+      - "validation_summary.txt"
+      - "failed_contracts.txt"
+      - "/tmp/failed_contracts.txt"
+    when: always
+    expire_in: 1 week
+  rules:
+    - if: '$CHANGED_CONTRACT_FILES && $CHANGED_CONTRACT_FILES != "[]"'
+
+fix_contracts:
+  stage: validate
+  image: ${CONTRACT_VALIDATOR_IMAGE}
+  script:
+    - |
+      echo "Starting contract fix job..."
+
+      # Search for failed contracts file in multiple locations
+      CURRENT_DIR=$(pwd)
+      FAILED_CONTRACTS_PATH="${CURRENT_DIR}/failed_contracts.txt"
+      TMP_FAILED_CONTRACTS_PATH="/tmp/failed_contracts.txt"
+
+      echo "Looking for failed contracts file in various locations:"
+      echo "- $FAILED_CONTRACTS_PATH"
+      echo "- $TMP_FAILED_CONTRACTS_PATH"
+      ls -la $CURRENT_DIR || echo "Cannot list current directory"
+
+      # Initialize an array for files to fix
+      declare -a FILES_TO_FIX
+
+      # Check if failed_contracts.txt exists in project root
+      if [ -f "$FAILED_CONTRACTS_PATH" ]; then
+        echo "Found failed contracts file at $FAILED_CONTRACTS_PATH"
+        FAILURES_FILE="$FAILED_CONTRACTS_PATH"
+      # Check if failed_contracts.txt exists in /tmp
+      elif [ -f "$TMP_FAILED_CONTRACTS_PATH" ]; then
+        echo "Found failed contracts file at $TMP_FAILED_CONTRACTS_PATH"
+        FAILURES_FILE="$TMP_FAILED_CONTRACTS_PATH"
+      else
+        echo "No failed contracts file found. Creating empty file."
+        echo "# No failed contracts" > "$FAILED_CONTRACTS_PATH"
+        FAILURES_FILE="$FAILED_CONTRACTS_PATH"
+      fi
+
+      # Debug file contents
+      echo "============== CONTENTS OF CONTRACT FILE ==============="
+      cat "$FAILURES_FILE" || echo "Cannot display file content"
+      echo "===================================================="
+
+      # Extract files to fix from the failures file (ignore comments and empty lines)
+      while IFS= read -r line; do
+        if [ -n "$line" ] && [[ "$line" != \#* ]]; then
+          echo "Adding to fix list: $line"
+          FILES_TO_FIX+=("$line")
+        fi
+      done < "$FAILURES_FILE"
+
+      # Check if we have any files to fix
+      if [ ${#FILES_TO_FIX[@]} -eq 0 ]; then
+        echo "No files to fix found in failures list. Exiting."
+        exit 0
+      fi
+
+      echo "Found ${#FILES_TO_FIX[@]} files to fix:"
+      printf '%s\n' "${FILES_TO_FIX[@]}"
+
+      # Configure git for commits
+      git config --global user.name "CI Contract Auto-Fixer"
+      git config --global user.email "ci-bot@example.com"
+
+      # Set up proper authentication for GitLab using maintainer token
+      git remote set-url origin "https://gitlab-ci-token:${GITLAB_MAINTAINER_TOKEN}@${CI_SERVER_HOST}/${CI_PROJECT_PATH}.git"
+
+      # Track if any changes were made
+      CHANGES_MADE=0
+
+      # Process each file that needs fixing
+      for FILE_TO_FIX in "${FILES_TO_FIX[@]}"; do
+        echo "Processing file: $FILE_TO_FIX"
+
+        # Check if file exists
+        if [ ! -f "$FILE_TO_FIX" ]; then
+          echo "Warning: File does not exist: $FILE_TO_FIX"
+          continue
+        fi
+
+        echo "Attempting to fix: $FILE_TO_FIX"
+
+        # Run the fix-contract task
+        deno run --allow-read --allow-net --allow-env --allow-write /app/src/contracts/fix-contract.ts "$FILE_TO_FIX"
+        FIX_RESULT=$?
+
+        if [ $FIX_RESULT -eq 0 ]; then
+          echo "✅ Contract fixed successfully: $FILE_TO_FIX"
+          CHANGES_MADE=1
+        else
+          echo "❌ Could not auto-fix contract: $FILE_TO_FIX"
+
+          # Try with schema-only flag as a fallback
+          echo "Trying with schema-only flag as a fallback"
+          deno run --allow-read --allow-net --allow-env --allow-write /app/src/contracts/fix-contract.ts "$FILE_TO_FIX" --schema-only
+          FIX_RESULT=$?
+
+          if [ $FIX_RESULT -eq 0 ]; then
+            echo "✅ Contract fixed successfully with --schema-only flag: $FILE_TO_FIX"
+            CHANGES_MADE=1
+          fi
+        fi
+      done
+
+      # If changes were made, re-validate the fixed contracts
+      if [ $CHANGES_MADE -eq 1 ]; then
+        echo "Changes were made to contracts. Re-validating..."
+
+        # First, identify the affected versions
+        AFFECTED_VERSIONS=()
+        for FILE_TO_FIX in "${FILES_TO_FIX[@]}"; do
+          if [[ "$FILE_TO_FIX" == *"/v1/"* ]] && [[ ! " ${AFFECTED_VERSIONS[@]} " =~ " v1 " ]]; then
+            AFFECTED_VERSIONS+=("v1")
+          elif [[ "$FILE_TO_FIX" == *"/v3/"* ]] && [[ ! " ${AFFECTED_VERSIONS[@]} " =~ " v3 " ]]; then
+            AFFECTED_VERSIONS+=("v3")
+          fi
+        done
+
+        # Validate the main contract file for each affected version
+        VALIDATION_PASSED=1
+        for VERSION in "${AFFECTED_VERSIONS[@]}"; do
+          MAIN_CONTRACT_FILE="${CONTRACTS_PATH}/${VERSION}/personalised-lobby.yml"
+
+          if [ ! -f "$MAIN_CONTRACT_FILE" ]; then
+            echo "Error: Main contract file not found at ${MAIN_CONTRACT_FILE}"
+            continue
+          fi
+
+          echo "Re-validating main contract file for ${VERSION}: ${MAIN_CONTRACT_FILE}"
+
+          # Run the validation on the main contract file
+          deno run --allow-read --allow-net --allow-env /app/src/contracts/validate-contract.ts --schema-only "$MAIN_CONTRACT_FILE"
+          VALIDATION_RESULT=$?
+
+          if [ $VALIDATION_RESULT -ne 0 ]; then
+            VALIDATION_PASSED=0
+            echo "❌ Main contract file still invalid after fixing: $MAIN_CONTRACT_FILE"
+          else
+            echo "✅ Main contract file now valid: $MAIN_CONTRACT_FILE"
+          fi
+        done
+
+        # Only commit and push if validation passed
+        if [ $VALIDATION_PASSED -eq 1 ]; then
+          echo "All contracts now valid. Committing changes..."
+
+          # Make sure we have the latest code (in case other jobs pushed)
+          git pull origin $CI_COMMIT_REF_NAME --no-edit
+
+          # Check for changes
+          if git diff --quiet; then
+            echo "No changes detected by git. Nothing to commit."
+          else
+            # Show what changes were made
+            git diff --stat
+
+            # Commit and push changes
+            git add .
+            git commit -m "Auto-fix: Fixed invalid contracts [skip ci]"
+            git push origin HEAD:$CI_COMMIT_REF_NAME
+
+            echo "✅ Successfully fixed and pushed contract changes."
+          fi
+        else
+          echo "⚠️ Contracts were modified but still have validation errors. Not committing changes."
+          # Still exit with success, since we want the pipeline to continue
+          echo "Exiting with success code despite validation failures to allow pipeline to continue."
+          exit 0
+        fi
+      else
+        echo "No contracts were modified. No action needed."
+      fi
+  variables:
+    GIT_STRATEGY: clone
+    GIT_DEPTH: 0
+    GIT_CHECKOUT: "true"
+    GITLAB_MAINTAINER_TOKEN: ${GITLAB_MAINTAINER_TOKEN}
+  allow_failure: true
+  needs:
+    - job: validate_contracts
+      artifacts: true
+      optional: true
+  rules:
+    # Run this job if there are changed contract files (the script will handle checking for failures)
+    - if: '$CHANGED_CONTRACT_FILES && $CHANGED_CONTRACT_FILES != "[]"'
+
+# Validate contract schemas
+validate_schemas:
+  stage: validate
+  image: ${CONTRACT_VALIDATOR_IMAGE}
+  script:
+    - |
+      echo "Running schema validation for contracts"
+
+      # Get list of changed files from git to determine if we need to run validation
+      if [ "$CI_PIPELINE_SOURCE" = "merge_request_event" ]; then
+        echo "Merge request detected - checking files changed in MR"
+        git fetch origin $CI_MERGE_REQUEST_TARGET_BRANCH_NAME
+        CHANGED_FILES=$(git diff --name-only origin/$CI_MERGE_REQUEST_TARGET_BRANCH_NAME $CI_COMMIT_SHA)
+      elif [ -n "$CI_COMMIT_BEFORE_SHA" ] && [ "$CI_COMMIT_BEFORE_SHA" != "0000000000000000000000000000000000000000" ]; then
+        echo "Regular push detected - checking files changed in commit"
+        CHANGED_FILES=$(git diff --name-only $CI_COMMIT_BEFORE_SHA $CI_COMMIT_SHA)
+      elif [ -n "$FORCE_COMPARE_BRANCH" ]; then
+        echo "Using forced comparison branch: $FORCE_COMPARE_BRANCH"
+        git fetch origin $FORCE_COMPARE_BRANCH
+        CHANGED_FILES=$(git diff --name-only origin/$FORCE_COMPARE_BRANCH $CI_COMMIT_SHA)
+      else
+        echo "Using default comparison with target branch: $COMPARE_TARGET_BRANCH"
+        git fetch origin $COMPARE_TARGET_BRANCH
+        CHANGED_FILES=$(git diff --name-only origin/$COMPARE_TARGET_BRANCH $CI_COMMIT_SHA)
+      fi
+
+      # Check if any contract-related files changed (schemas, paths, or main contract file)
+      CONTRACT_RELATED_CHANGES=$(echo "$CHANGED_FILES" | grep -E "\.ya?ml$" | grep -E "${CONTRACTS_PATH}" || true)
+
+      if [ -z "$CONTRACT_RELATED_CHANGES" ]; then
+        echo "No contract-related files found among changed files. Skipping validation."
+        exit 0
+      fi
+
+      echo "Found changed contract-related files:"
+      echo "$CONTRACT_RELATED_CHANGES"
+
+      # Determine which versions were affected by the changes
+      echo "Identifying affected contract versions..."
+      AFFECTED_VERSIONS=()
+
+      # Check if v1 files changed
+      if echo "$CONTRACT_RELATED_CHANGES" | grep -q "${CONTRACTS_PATH}/v1/"; then
+        echo "v1 contract files were modified"
+        AFFECTED_VERSIONS+=("v1")
+      fi
+
+      # Check if v3 files changed
+      if echo "$CONTRACT_RELATED_CHANGES" | grep -q "${CONTRACTS_PATH}/v3/"; then
+        echo "v3 contract files were modified"
+        AFFECTED_VERSIONS+=("v3")
+      fi
+
+      if [ ${#AFFECTED_VERSIONS[@]} -eq 0 ]; then
+        echo "No known contract versions were affected. Skipping validation."
+        exit 0
+      fi
+
+      # Create a results file and initialize failed schemas file with full path
+      CURRENT_DIR=$(pwd)
+      FAILED_SCHEMAS_PATH="${CURRENT_DIR}/failed_schemas.txt"
+      echo "{}" > schema_validation_result.json
+
+      # Initialize failed schemas file with a clear header
+      echo "# Failed Schemas List" > "$FAILED_SCHEMAS_PATH"
+      echo "# Any schemas below this line failed validation and will be auto-fixed" >> "$FAILED_SCHEMAS_PATH"
+      echo "Creating failed schemas file at: $FAILED_SCHEMAS_PATH"
+
+      # Set exit code
+      EXIT_CODE=0
+      FAILURES_COUNT=0
+
+      # Only validate the main entry point files for affected versions
+      for VERSION in "${AFFECTED_VERSIONS[@]}"; do
+        MAIN_CONTRACT_FILE="${CONTRACTS_PATH}/${VERSION}/personalised-lobby.yml"
+
+        echo "Validating main contract file for ${VERSION}: ${MAIN_CONTRACT_FILE}"
+
+        if [ ! -f "$MAIN_CONTRACT_FILE" ]; then
+          echo "Error: Main contract file not found at ${MAIN_CONTRACT_FILE}"
+          continue
+        fi
+
+        # Run the validation on the main contract file
+        deno run --allow-read --allow-net --allow-env --allow-write /app/src/contracts/validate-contract.ts --schema-only "$MAIN_CONTRACT_FILE"
+
+        # Store the validation result
+        VALIDATION_RESULT=$?
+
+        if [ $VALIDATION_RESULT -eq 0 ]; then
+          echo "Contract validation passed for $MAIN_CONTRACT_FILE"
+        else
+          echo "Contract validation failed for $MAIN_CONTRACT_FILE"
+          FAILURES_COUNT=$((FAILURES_COUNT+1))
+
+          # Print debug info about the contract structure
+          echo "Displaying contract structure for debugging:"
+          echo "----------------------------------------"
+          head -20 "$MAIN_CONTRACT_FILE"
+          echo "----------------------------------------"
+
+          EXIT_CODE=1
+
+          # Store the main contract file that failed validation for the fix job
+          echo "$MAIN_CONTRACT_FILE" >> "$FAILED_SCHEMAS_PATH"
+          echo "Added failed contract to list: $MAIN_CONTRACT_FILE"
+
+          # Now validate each schema file individually to provide more detailed feedback
+          SCHEMA_DIR="${CONTRACTS_PATH}/${VERSION}/schemas"
+          if [ -d "$SCHEMA_DIR" ]; then
+            echo "Validating individual schema files in $SCHEMA_DIR for detailed feedback"
+            SCHEMA_FILES=$(find "$SCHEMA_DIR" -name "*.yml" -o -name "*.yaml")
+
+            for SCHEMA_FILE in $SCHEMA_FILES; do
+              echo "Checking schema: $SCHEMA_FILE"
+
+              # Run schema validation with schema-only flag
+              deno run --allow-read --allow-net --allow-env /app/src/contracts/validate-contract.ts --schema-only "$SCHEMA_FILE"
+              SCHEMA_VALIDATION_RESULT=$?
+
+              if [ $SCHEMA_VALIDATION_RESULT -ne 0 ]; then
+                echo "Schema validation failed for $SCHEMA_FILE"
+                # Add to the failed schemas list for fixing
+                echo "$SCHEMA_FILE" >> "$FAILED_SCHEMAS_PATH"
+                echo "Added failed schema to list: $SCHEMA_FILE"
+              fi
+            done
+          fi
+        fi
+      done
+
+
+      # Make sure failed_schemas.txt is readable by everyone
+      chmod 644 "$FAILED_SCHEMAS_PATH"
+
+      # Create a copy of the tmp file in the project directory to avoid artifact warning
+      cp "$FAILED_SCHEMAS_PATH" project_failed_schemas.txt || true
+
+      exit ${EXIT_CODE}
+  artifacts:
+    paths:
+      - "schema_validation_result.json"
+      - "schema_validation_summary.txt"
+      - "failed_schemas.txt"
+      - "project_failed_schemas.txt"
+    when: always
+    expire_in: 1 week
+
+# Auto-fix schemas when validation fails
+fix_schemas:
+  stage: validate
+  image: ${CONTRACT_VALIDATOR_IMAGE}
+  script:
+    - |
+      echo "Starting schema fix job..."
+
+      # Search for failed schemas file in multiple locations
+      CURRENT_DIR=$(pwd)
+      FAILED_SCHEMAS_PATH="${CURRENT_DIR}/failed_schemas.txt"
+      PROJECT_FAILED_SCHEMAS_PATH="${CURRENT_DIR}/project_failed_schemas.txt"
+      TMP_FAILED_SCHEMAS_PATH="/tmp/failed_schemas.txt"
+
+      echo "Looking for failed schemas file in various locations:"
+      echo "- $FAILED_SCHEMAS_PATH"
+      echo "- $PROJECT_FAILED_SCHEMAS_PATH"
+      echo "- $TMP_FAILED_SCHEMAS_PATH"
+      ls -la $CURRENT_DIR || echo "Cannot list current directory"
+
+      # Initialize an array for files to fix
+      declare -a FILES_TO_FIX
+
+      # Check if failed_schemas.txt exists in project root
+      if [ -f "$FAILED_SCHEMAS_PATH" ]; then
+        echo "Found failed schemas file at $FAILED_SCHEMAS_PATH"
+        FAILURES_FILE="$FAILED_SCHEMAS_PATH"
+      # Check if project_failed_schemas.txt exists in project root
+      elif [ -f "$PROJECT_FAILED_SCHEMAS_PATH" ]; then
+        echo "Found failed schemas file at $PROJECT_FAILED_SCHEMAS_PATH"
+        FAILURES_FILE="$PROJECT_FAILED_SCHEMAS_PATH"
+      # Check if failed_schemas.txt exists in /tmp
+      elif [ -f "$TMP_FAILED_SCHEMAS_PATH" ]; then
+        echo "Found failed schemas file at $TMP_FAILED_SCHEMAS_PATH"
+        FAILURES_FILE="$TMP_FAILED_SCHEMAS_PATH"
+      else
+        echo "No failed schemas file found. Nothing to fix."
+        exit 0
+      fi
+
+      # Extract files to fix from the failures file (ignore comments and empty lines)
+      while IFS= read -r line; do
+        if [ -n "$line" ] && [[ "$line" != \#* ]]; then
+          echo "Adding to fix list: $line"
+          FILES_TO_FIX+=("$line")
+        fi
+      done < "$FAILURES_FILE"
+
+      # Check if we have any files to fix
+      if [ ${#FILES_TO_FIX[@]} -eq 0 ]; then
+        echo "No files to fix found in failures list. Exiting."
+        exit 0
+      fi
+
+      echo "Found ${#FILES_TO_FIX[@]} files to fix:"
+      printf '%s\n' "${FILES_TO_FIX[@]}"
+
+      # Configure git for commits
+      git config --global user.name "CI Contract Auto-Fixer"
+      git config --global user.email "ci-bot@example.com"
+
+      # Set up proper authentication for GitLab using maintainer token
+      git remote set-url origin "https://gitlab-ci-token:${GITLAB_MAINTAINER_TOKEN}@${CI_SERVER_HOST}/${CI_PROJECT_PATH}.git"
+
+      # Track if any changes were made
+      CHANGES_MADE=0
+
+      # Process each file that needs fixing
+      for FILE_TO_FIX in "${FILES_TO_FIX[@]}"; do
+        echo "Processing file: $FILE_TO_FIX"
+
+        # Check if file exists
+        if [ ! -f "$FILE_TO_FIX" ]; then
+          echo "Warning: File does not exist: $FILE_TO_FIX"
+          continue
+        fi
+
+        echo "Attempting to fix: $FILE_TO_FIX"
+
+        # Determine if this is a schema file or a main contract file
+        if [[ "$FILE_TO_FIX" == *"/schemas/"* ]]; then
+          # It's a schema file, use --schema-only flag
+          echo "Fixing as schema file with --schema-only flag"
+          deno run --allow-read --allow-net --allow-env --allow-write /app/src/contracts/fix-contract.ts "$FILE_TO_FIX" --schema-only
+        else
+          # It's a main contract file
+          echo "Fixing as main contract file"
+          deno run --allow-read --allow-net --allow-env --allow-write /app/src/contracts/fix-contract.ts "$FILE_TO_FIX"
+        fi
+
+        FIX_RESULT=$?
+
+        if [ $FIX_RESULT -eq 0 ]; then
+          echo "✅ File fixed successfully: $FILE_TO_FIX"
+          CHANGES_MADE=1
+        else
+          echo "❌ Could not auto-fix file: $FILE_TO_FIX"
+
+          # For main contract files, try the alternate approach as a fallback
+          if [[ "$FILE_TO_FIX" != *"/schemas/"* ]]; then
+            echo "Trying with schema-only flag as a fallback for main contract"
+            deno run --allow-read --allow-net --allow-env --allow-write /app/src/contracts/fix-contract.ts "$FILE_TO_FIX" --schema-only
+            FIX_RESULT=$?
+
+            if [ $FIX_RESULT -eq 0 ]; then
+              echo "✅ Contract fixed successfully with --schema-only flag: $FILE_TO_FIX"
+              CHANGES_MADE=1
+            fi
+          fi
+        fi
+      done
+
+      # If changes were made, re-validate the fixed files
+      if [ $CHANGES_MADE -eq 1 ]; then
+        echo "Changes were made to files. Re-validating..."
+
+        # Re-validate all fixed files
+        VALIDATION_PASSED=1
+
+        # First, identify the affected versions
+        AFFECTED_VERSIONS=()
+        for FILE_TO_FIX in "${FILES_TO_FIX[@]}"; do
+          if [[ "$FILE_TO_FIX" == *"/v1/"* ]] && [[ ! " ${AFFECTED_VERSIONS[@]} " =~ " v1 " ]]; then
+            AFFECTED_VERSIONS+=("v1")
+          elif [[ "$FILE_TO_FIX" == *"/v3/"* ]] && [[ ! " ${AFFECTED_VERSIONS[@]} " =~ " v3 " ]]; then
+            AFFECTED_VERSIONS+=("v3")
+          fi
+        done
+
+        # Validate the main contract file for each affected version
+        for VERSION in "${AFFECTED_VERSIONS[@]}"; do
+          MAIN_CONTRACT_FILE="${CONTRACTS_PATH}/${VERSION}/personalised-lobby.yml"
+
+          if [ ! -f "$MAIN_CONTRACT_FILE" ]; then
+            echo "Error: Main contract file not found at ${MAIN_CONTRACT_FILE}"
+            continue
+          fi
+
+          echo "Re-validating main contract file for ${VERSION}: ${MAIN_CONTRACT_FILE}"
+
+          # Run the validation on the main contract file
+          deno run --allow-read --allow-net --allow-env /app/src/contracts/validate-contract.ts --schema-only "$MAIN_CONTRACT_FILE"
+          VALIDATION_RESULT=$?
+
+          if [ $VALIDATION_RESULT -ne 0 ]; then
+            VALIDATION_PASSED=0
+            echo "❌ Main contract file still invalid after fixing: $MAIN_CONTRACT_FILE"
+          else
+            echo "✅ Main contract file now valid: $MAIN_CONTRACT_FILE"
+          fi
+        done
+
+        # Only commit and push if validation passed
+        if [ $VALIDATION_PASSED -eq 1 ]; then
+          echo "All contracts now valid. Committing changes..."
+
+          # Make sure we have the latest code (in case other jobs pushed)
+          git pull origin $CI_COMMIT_REF_NAME --no-edit
+
+          # Check for changes
+          if git diff --quiet; then
+            echo "No changes detected by git. Nothing to commit."
+          else
+            # Show what changes were made
+            git diff --stat
+
+            # Commit and push changes
+            git add .
+            git commit -m "Auto-fix: Fixed invalid contracts [skip ci]"
+            git push origin HEAD:$CI_COMMIT_REF_NAME
+
+            echo "✅ Successfully fixed and pushed contract changes."
+          fi
+        else
+          echo "⚠️ Contracts were modified but still have validation errors."
+          echo "Showing git diff to help debug:"
+          git diff
+
+          # Still exit with success, since we want the pipeline to continue
+          echo "Exiting with success code despite validation failures to allow pipeline to continue."
+          exit 0
+        fi
+      else
+        echo "No files were modified. No action needed."
+      fi
+  variables:
+    GIT_STRATEGY: clone
+    GIT_DEPTH: 0
+    GIT_CHECKOUT: "true"
+    GITLAB_MAINTAINER_TOKEN: ${GITLAB_MAINTAINER_TOKEN}
+  allow_failure: true
+  needs:
+    - job: validate_schemas
+      artifacts: true
+  when: on_failure
+  rules:
+    # Only run this job when validate_schemas fails
+    - when: on_failure
+      exists:
+        - "personalised-lobby/*/schemas/*.yml"
+        - "personalised-lobby/*/schemas/*.yaml"
+        - "personalised-lobby/*/personalised-lobby.yml"
+        - "personalised-lobby/*/personalised-lobby.yaml"
+
+# Custom contract validation for specific location
+validate_custom_contracts:
+  stage: validate
+  image: ${CONTRACT_VALIDATOR_IMAGE}
+  script:
+    - |
+      echo "Running contract validation for contracts at custom location: $CUSTOM_CONTRACTS_PATH"
+
+      if [ -z "$CUSTOM_CONTRACTS_PATH" ]; then
+        echo "No custom contracts path specified. Skipping validation."
+        exit 0
+      fi
+
+      # Check if the directory exists
+      if [ ! -d "$CUSTOM_CONTRACTS_PATH" ]; then
+        echo "Custom contracts directory does not exist: $CUSTOM_CONTRACTS_PATH"
+        exit 1
+      fi
+
+      # Find all contract files in the specified directory
+      CUSTOM_CONTRACT_FILES=$(find "$CUSTOM_CONTRACTS_PATH" -type f -name "*.yaml" -o -name "*.yml" -o -name "*.json" -o -name "*.ts")
+
+      if [ -z "$CUSTOM_CONTRACT_FILES" ]; then
+        echo "No contract files found in $CUSTOM_CONTRACTS_PATH"
+        exit 0
+      fi
+
+      echo "Found contract files:"
+      echo "$CUSTOM_CONTRACT_FILES"
+
+      # Create a results file
+      echo "{}" > custom_validation_result.json
+
+      # Set exit code
+      EXIT_CODE=0
+
+      # Process each contract file
+      for CONTRACT_FILE in $CUSTOM_CONTRACT_FILES; do
+        echo "Validating contract: $CONTRACT_FILE"
+
+        # Run the contract validation task
+        deno run --allow-read --allow-net --allow-env /app/src/contracts/validate-contract.ts "$CONTRACT_FILE"
+
+        # Store the validation result
+        VALIDATION_RESULT=$?
+
+        if [ $VALIDATION_RESULT -eq 0 ]; then
+          echo "Contract validation passed for $CONTRACT_FILE"
+        else
+          echo "Contract validation failed for $CONTRACT_FILE"
+          EXIT_CODE=1
+        fi
+      done
+
+      # Generate a summary report
+      deno run --allow-read /app/src/utils/pretty-print-results.ts > custom_validation_summary.txt
+
+      exit ${EXIT_CODE}
+  variables:
+    CONFIG_PATH: "./config.json"
+    API_GATEWAY_TOKEN: ${API_GATEWAY_TOKEN}
+    API_GATEWAY_URL: ${API_GATEWAY_URL}
+  artifacts:
+    paths:
+      - "custom_validation_result.json"
+      - "custom_validation_summary.txt"
+  rules:
+    - if: '$CUSTOM_CONTRACTS_PATH != null'
+
+# ---------------------------------------------------------------------------- #
+#                                 DOCUMENTATION                                #
+# ---------------------------------------------------------------------------- #
+
+pages:
+    image: ${DOCKERHUB_PROXY}/node:18.13.0
+    stage: docs
+    variables:
+        GIT_STRATEGY: clone
+        GIT_DEPTH: '0'
+        PRIVATE_TOKEN: ${GITLAB_MAINTAINER_TOKEN}
+        GITHUB_AUTH: $NATIVE_GH_USER:$NATIVE_GH_TOKEN
+    script:
+        - git checkout main
+        # - echo -n ${ATG_NPM_CONFIG} | base64 --decode > ~/.npmrc
+        - cd personalised-lobby/v1 && npx @redocly/cli build-docs personalised-lobby.yml --output=../../public/personalised-lobby-v1.html
+        - cd ../v3 && npx @redocly/cli build-docs personalised-lobby.yml --output=../../public/personalised-lobby-v3.html
+        - pwd && ls
+        # Upload to static0 box
+        - echo -n ${STATIC0_KEY} | base64 --decode > ~/static0_key
+        - chmod 600 ~/static0_key
+        - scp -o StrictHostKeyChecking=no -i ~/static0_key -r ../../public/* root@10.124.230.22:/usr/share/nginx/html/personalised_lobby
+    artifacts:
+        paths:
+            - public
+    tags:
+        - deploy-small
+
+workflow:
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+      changes:
+        - ${CONTRACTS_PATH}/**/${CONTRACT_FILE_PATTERN}
+        - .gitlab-ci.yml
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+      changes:
+        - ${CONTRACTS_PATH}/**/${CONTRACT_FILE_PATTERN}
+        - .gitlab-ci.yml
+    - if: '$CI_PIPELINE_SOURCE == "web" || $CI_PIPELINE_SOURCE == "api"'
+
+# API validation for contracts using GenAI
+api_validate_contracts:
+  stage: validate
+  image: ${CONTRACT_VALIDATOR_IMAGE}
+  needs:
+    - job: validate_schemas
+      artifacts: true
+  allow_failure: true
+  script:
+    - |
+      echo "Running API validation for contracts..."
+
+      # Get the list of changed contracts using similar logic as in validate_schemas job
+      if [ "$CI_PIPELINE_SOURCE" = "merge_request_event" ]; then
+        echo "Merge request detected - checking files changed in MR"
+        git fetch origin $CI_MERGE_REQUEST_TARGET_BRANCH_NAME
+        CHANGED_FILES=$(git diff --name-only origin/$CI_MERGE_REQUEST_TARGET_BRANCH_NAME $CI_COMMIT_SHA)
+      elif [ -n "$CI_COMMIT_BEFORE_SHA" ] && [ "$CI_COMMIT_BEFORE_SHA" != "0000000000000000000000000000000000000000" ]; then
+        echo "Regular push detected - checking files changed in commit"
+        CHANGED_FILES=$(git diff --name-only $CI_COMMIT_BEFORE_SHA $CI_COMMIT_SHA)
+      elif [ -n "$FORCE_COMPARE_BRANCH" ]; then
+        echo "Using forced comparison branch: $FORCE_COMPARE_BRANCH"
+        git fetch origin $FORCE_COMPARE_BRANCH
+        CHANGED_FILES=$(git diff --name-only origin/$FORCE_COMPARE_BRANCH $CI_COMMIT_SHA)
+      else
+        echo "Using default comparison with target branch: $COMPARE_TARGET_BRANCH"
+        git fetch origin $COMPARE_TARGET_BRANCH
+        CHANGED_FILES=$(git diff --name-only origin/$COMPARE_TARGET_BRANCH $CI_COMMIT_SHA)
+      fi
+
+      # Check if any contract-related files changed
+      CONTRACT_RELATED_CHANGES=$(echo "$CHANGED_FILES" | grep -E "\.ya?ml$" | grep -E "${CONTRACTS_PATH}" || true)
+
+      if [ -z "$CONTRACT_RELATED_CHANGES" ]; then
+        echo "No contract-related files found among changed files. Skipping API validation."
+        # Create a default success results file to prevent job failure
+        echo '{"summary": "No contracts to validate", "details": [], "version": "1.0.0"}' > review-results.json
+        echo "No contracts to validate" > api_validation_summary.txt
+        exit 0
+      fi
+
+      echo "Found changed contract-related files:"
+      echo "$CONTRACT_RELATED_CHANGES"
+
+      # Determine which versions were affected by the changes
+      echo "Identifying affected contract versions..."
+      AFFECTED_VERSIONS=()
+      MAIN_CONTRACT_FILES=()
+
+      # Check if v1 files changed
+      if echo "$CONTRACT_RELATED_CHANGES" | grep -q "${CONTRACTS_PATH}/v1/"; then
+        echo "v1 contract files were modified"
+        AFFECTED_VERSIONS+=("v1")
+        MAIN_CONTRACT_FILE="${CONTRACTS_PATH}/v1/personalised-lobby.yml"
+        if [ -f "$MAIN_CONTRACT_FILE" ]; then
+          MAIN_CONTRACT_FILES+=("$MAIN_CONTRACT_FILE")
+        else
+          echo "Warning: Main v1 contract file not found at ${MAIN_CONTRACT_FILE}"
+        fi
+      fi
+
+      # Check if v3 files changed
+      if echo "$CONTRACT_RELATED_CHANGES" | grep -q "${CONTRACTS_PATH}/v3/"; then
+        echo "v3 contract files were modified"
+        AFFECTED_VERSIONS+=("v3")
+        MAIN_CONTRACT_FILE="${CONTRACTS_PATH}/v3/personalised-lobby.yml"
+        if [ -f "$MAIN_CONTRACT_FILE" ]; then
+          MAIN_CONTRACT_FILES+=("$MAIN_CONTRACT_FILE")
+        else
+          echo "Warning: Main v3 contract file not found at ${MAIN_CONTRACT_FILE}"
+        fi
+      fi
+
+      if [ ${#AFFECTED_VERSIONS[@]} -eq 0 ] || [ ${#MAIN_CONTRACT_FILES[@]} -eq 0 ]; then
+        echo "No known contract versions were affected or no main contract files found. Skipping validation."
+        # Create a default success results file to prevent job failure
+        echo '{"summary": "No contracts to validate", "details": [], "version": "1.0.0"}' > review-results.json
+        echo "No contracts to validate" > api_validation_summary.txt
+        exit 0
+      fi
+
+      # Prepend current directory to all main contract files to create absolute paths
+      CURRENT_DIR=$(pwd)
+      ABSOLUTE_PATHS=""
+      for file in "${MAIN_CONTRACT_FILES[@]}"; do
+        ABSOLUTE_PATHS="$ABSOLUTE_PATHS $CURRENT_DIR/$file"
+      done
+      # Trim leading space and set as CHANGED_FILES
+      export CHANGED_FILES="${ABSOLUTE_PATHS## }"
+
+      echo "Final main contract files for validation:"
+      echo "$CHANGED_FILES"
+
+      # Set up other required environment variables
+      export CONFIG_PATH="/app/config.json"
+      export API_GATEWAY_URL=${API_GATEWAY_URL:-"https://genaigateway.ballys.com"}
+      export API_GATEWAY_TOKEN=${API_GATEWAY_TOKEN}
+      export API_MODEL_NAME=${API_MODEL_NAME:-"eit_gpto3mini"}
+      export LOG_LEVEL="info"
+
+      echo -e "Configuration:"
+      echo -e "API Gateway URL: $API_GATEWAY_URL"
+      echo -e "API Token: [REDACTED]"
+      echo -e "Model Name: $API_MODEL_NAME"
+      echo -e "Log Level: $LOG_LEVEL"
+
+      # Run the API validator
+      echo -e "\nRunning contract reviewer..."
+      deno run \
+        --allow-read \
+        --allow-write \
+        --allow-net \
+        --allow-env \
+        --allow-run \
+        /app/src/main.ts
+
+      # Check results
+      if [ -f "review-results.json" ]; then
+        echo -e "\nAPI validation completed! Results written to review-results.json"
+        echo -e "\nResults summary:"
+        cat review-results.json | grep -A 3 "summary" || true
+
+        # Create a more readable summary file
+        jq -r '.summary' review-results.json > api_validation_summary.txt 2>/dev/null || echo "Could not generate summary file"
+
+        # Check if there are critical issues (exit with error if needed)
+        if grep -q "CRITICAL" review-results.json; then
+          echo -e "\n⚠️ CRITICAL ISSUES DETECTED in API validation!"
+          # Uncomment the next line if you want to fail the pipeline on critical issues
+          # exit 1
+        fi
+      else
+        echo -e "\nNo results file generated. Creating a default one to prevent job failure."
+        echo '{"summary": "API validation completed with no results file", "details": [], "version": "1.0.0"}' > review-results.json
+        echo "API validation completed with no results file" > api_validation_summary.txt
+      fi
+  variables:
+    CONFIG_PATH: "/app/config.json"
+    API_GATEWAY_TOKEN: ${API_GATEWAY_TOKEN}
+    API_GATEWAY_URL: ${API_GATEWAY_URL}
+    API_MODEL_NAME: ${API_MODEL_NAME}
+    LOG_LEVEL: "info"
+  artifacts:
+    paths:
+      - "review-results.json"
+      - "api_validation_summary.txt"
+    when: always
+    expire_in: 1 week
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_PIPELINE_SOURCE == "web" || $CI_PIPELINE_SOURCE == "api"'
+
+# Mock server test for contracts
+mock_server_test:
+  stage: validate
+  image: ${DOCKERHUB_PROXY}/node:23
+  script:
+    - |
+      echo "Running mock server test for contracts"
+
+      # Install Prism CLI globally
+      echo "Installing @stoplight/prism-cli..."
+      npm install -g @stoplight/prism-cli
+
+      # Install curl for server testing
+      apt-get update && apt-get install -y curl
+
+      # Get the list of changed contracts using similar logic as in validate_contracts
+      if [ "$CI_PIPELINE_SOURCE" = "merge_request_event" ]; then
+        echo "Merge request detected - checking files changed in MR"
+        git fetch origin $CI_MERGE_REQUEST_TARGET_BRANCH_NAME
+        CHANGED_FILES=$(git diff --name-only origin/$CI_MERGE_REQUEST_TARGET_BRANCH_NAME $CI_COMMIT_SHA)
+      elif [ -n "$CI_COMMIT_BEFORE_SHA" ] && [ "$CI_COMMIT_BEFORE_SHA" != "0000000000000000000000000000000000000000" ]; then
+        echo "Regular push detected - checking files changed in commit"
+        CHANGED_FILES=$(git diff --name-only $CI_COMMIT_BEFORE_SHA $CI_COMMIT_SHA)
+      elif [ -n "$FORCE_COMPARE_BRANCH" ]; then
+        echo "Using forced comparison branch: $FORCE_COMPARE_BRANCH"
+        git fetch origin $FORCE_COMPARE_BRANCH
+        CHANGED_FILES=$(git diff --name-only origin/$FORCE_COMPARE_BRANCH $CI_COMMIT_SHA)
+      else
+        echo "Using default comparison with target branch: $COMPARE_TARGET_BRANCH"
+        git fetch origin $COMPARE_TARGET_BRANCH
+        CHANGED_FILES=$(git diff --name-only origin/$COMPARE_TARGET_BRANCH $CI_COMMIT_SHA)
+      fi
+
+      # Check if any contract-related files changed at all
+      CONTRACT_RELATED_CHANGES=$(echo "$CHANGED_FILES" | grep -E "\.ya?ml$" | grep -E "${CONTRACTS_PATH}" || true)
+
+      if [ -z "$CONTRACT_RELATED_CHANGES" ]; then
+        echo "No contract-related files found among changed files. Skipping mock server test."
+        exit 0
+      fi
+
+      echo "Found changed contract-related files:"
+      echo "$CONTRACT_RELATED_CHANGES"
+
+      # Determine which versions were affected by the changes
+      echo "Identifying affected contract versions..."
+      AFFECTED_VERSIONS=()
+      MAIN_CONTRACT_FILES=()
+
+      # Check if v1 files changed
+      if echo "$CONTRACT_RELATED_CHANGES" | grep -q "${CONTRACTS_PATH}/v1/"; then
+        echo "v1 contract files were modified"
+        AFFECTED_VERSIONS+=("v1")
+        MAIN_CONTRACT_FILE="${CONTRACTS_PATH}/v1/${MAIN_CONTRACT_FILE_NAME}"
+        if [ -f "$MAIN_CONTRACT_FILE" ]; then
+          MAIN_CONTRACT_FILES+=("$MAIN_CONTRACT_FILE")
+        else
+          echo "Warning: Main v1 contract file not found at ${MAIN_CONTRACT_FILE}"
+        fi
+      fi
+
+      # Check if v3 files changed
+      if echo "$CONTRACT_RELATED_CHANGES" | grep -q "${CONTRACTS_PATH}/v3/"; then
+        echo "v3 contract files were modified"
+        AFFECTED_VERSIONS+=("v3")
+        MAIN_CONTRACT_FILE="${CONTRACTS_PATH}/v3/${MAIN_CONTRACT_FILE_NAME}"
+        if [ -f "$MAIN_CONTRACT_FILE" ]; then
+          MAIN_CONTRACT_FILES+=("$MAIN_CONTRACT_FILE")
+        else
+          echo "Warning: Main v3 contract file not found at ${MAIN_CONTRACT_FILE}"
+        fi
+      fi
+
+      if [ ${#AFFECTED_VERSIONS[@]} -eq 0 ] || [ ${#MAIN_CONTRACT_FILES[@]} -eq 0 ]; then
+        echo "No known contract versions were affected or no main contract files found. Skipping validation."
+        exit 0
+      fi
+
+      echo "Main contract files to test:"
+      for file in "${MAIN_CONTRACT_FILES[@]}"; do
+        echo "  - $file"
+      done
+
+      # Track overall success status
+      EXIT_CODE=0
+
+      # Process each main contract file
+      for CONTRACT_FILE in "${MAIN_CONTRACT_FILES[@]}"; do
+        echo "Testing mock server for contract: $CONTRACT_FILE"
+
+        # For informational purposes only, check references but don't block server startup
+        echo "Analyzing references in $CONTRACT_FILE (for information only):"
+
+        # Check for external file references
+        EXTERNAL_REFS=$(grep -E "\\$ref: ['\"](?!#)" "$CONTRACT_FILE" | grep -v "\\$ref: ['\"]#/" | wc -l || echo "0")
+        echo "Contract contains $EXTERNAL_REFS external references"
+
+        # Check for internal references
+        INTERNAL_REFS=$(grep -E "\\$ref: ['\"]#/" "$CONTRACT_FILE" | wc -l || echo "0")
+        echo "Contract contains $INTERNAL_REFS internal references"
+
+        # Setup log capture file
+        SERVER_LOG=$(mktemp)
+
+        echo "Starting mock server for $CONTRACT_FILE (ignoring reference errors)..."
+
+        # Run prism mock in background with logs captured
+        # Added --errors flag to ignore the validation errors and still try to run the server
+        prism mock --errors "$CONTRACT_FILE" > "$SERVER_LOG" 2>&1 &
+        PRISM_PID=$!
+
+        # Wait for server to start
+        echo "Waiting for mock server to initialize (${PRISM_SERVER_TIMEOUT} seconds maximum)..."
+        sleep 8  # Increased sleep time to allow more time for server initialization
+
+        # First check if the server process is running
+        if kill -0 $PRISM_PID 2>/dev/null; then
+          echo "Prism server process is running with PID: $PRISM_PID"
+
+          # Now check if the server is actually responding
+          echo "Testing server response with curl..."
+          if curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:4010/ | grep -q "200\|404"; then
+            echo "✅ Mock server initialized successfully and is responding for $CONTRACT_FILE"
+            # Show available endpoints
+            echo "Available endpoints:"
+            curl -s http://127.0.0.1:4010/ | grep -o '"url":"[^"]*"' || echo "No endpoints found"
+            # Kill the server
+            echo "Stopping mock server..."
+            kill $PRISM_PID
+            wait $PRISM_PID 2>/dev/null || true
+          else
+            echo "❌ Server process is running but not responding to HTTP requests"
+            echo "Server log:"
+            cat "$SERVER_LOG"
+            kill $PRISM_PID
+            wait $PRISM_PID 2>/dev/null || true
+            EXIT_CODE=1
+          fi
+        else
+          echo "❌ Mock server failed to initialize for $CONTRACT_FILE"
+          echo "Server log:"
+          cat "$SERVER_LOG"
+          EXIT_CODE=1
+        fi
+
+        # Clean up log file
+        rm -f "$SERVER_LOG"
+      done
+
+      exit ${EXIT_CODE}
+  variables:
+    GIT_STRATEGY: clone
+    GIT_DEPTH: 1
+  allow_failure: true  # Make this job non-blocking for now until we resolve all reference issues
+  needs:
+    - job: validate_schemas
+      optional: false
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+      changes:
+        - ${CONTRACTS_PATH}/**/*.yml
+        - ${CONTRACTS_PATH}/**/*.yaml
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+      changes:
+        - ${CONTRACTS_PATH}/**/*.yml
+        - ${CONTRACTS_PATH}/**/*.yaml
+    - if: '$CI_PIPELINE_SOURCE == "web" || $CI_PIPELINE_SOURCE == "api"'

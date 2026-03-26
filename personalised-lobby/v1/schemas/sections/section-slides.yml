@@ -1,0 +1,19 @@
+title: SectionSlides
+description: List of section slides
+type: array
+nullable: true
+items:
+  type: object
+  nullable: true
+  properties:
+    link:
+      type: string
+      nullable: true
+    image:
+      type: string
+      nullable: true
+    representativeColor:
+      type: string
+      nullable: true
+example:
+  $ref: '../../examples/sections/section-slides.yml'

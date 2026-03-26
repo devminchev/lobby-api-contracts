@@ -1,0 +1,31 @@
+title: GameSearch
+description: Response of searched games defined for a particular venture
+type: array
+nullable: true
+items:
+  type: object
+  nullable: true
+  properties:
+    categories:
+      type: array
+      nullable: true
+      items:
+        type: string
+        nullable: true
+    name:
+      type: string
+      nullable: true
+    title:
+      type: string
+      nullable: true
+    imgUrlPattern:
+      type: string
+      nullable: true
+    loggedOutImgUrlPattern:
+      type: string
+      nullable: true
+    entryId:
+      type: string
+      description: The unique id of the sitegame
+example:
+  $ref: '../examples/games-search.yml'

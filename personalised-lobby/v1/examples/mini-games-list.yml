@@ -1,0 +1,87 @@
+- entryId: 5BmNlcRY7fpjswkFWIgcAG
+  name: casino
+  title: Casino
+  carousel:
+    settings:
+        slidesToScroll: 2
+        slidesToShow: 2
+    customs:
+        size:
+            wide: false
+            tall: false
+        itemsPerColumn: 2
+        enabled: true
+  games:
+    - entryId: 1d37PmCTEGh4uxmzfXXuCN
+      name: play-blackjack-singlehand-mini
+      title: Single Deck Blackjack
+      realUrl: /service/game/play/play-blackjack-singlehand-mini
+      demoUrl: /service/game/demo/play-blackjack-singlehand-mini
+      gameSkin: play-blackjack-singlehand-mini
+      representativeColor: "#000000"
+
+    - entryId: 1NKiyE8lJCEpMCYaEJYnFh
+      name: play-hi-lo-mini
+      title: Hi-Lo
+      realUrl: /service/game/play/play-hi-lo-mini
+      demoUrl: /service/game/demo/play-hi-lo-mini
+      gameSkin: play-hi-lo-mini
+      representativeColor: "#25102f"
+
+- entryId: 5EL54OUsK0hAcilOLnQ7e1
+  name: slots
+  title: Slots
+  carousel:
+    settings:
+      dots: false
+      slidesToScroll: 2
+      slidesToShow: 2
+    customs:
+      size:
+        wide: false
+        tall: false
+      itemsPerColumn: 2
+      enabled: true
+  games:
+    - entryId: ipv4XkEuNoBVpyyRpJBHr
+      name: play-gt-lone-star-grizzly-wins
+      title: Lone Star Grizzly Wins
+      realUrl: /service/game/play/play-gt-lone-star-grizzly-wins
+      demoUrl: /service/game/demo/play-gt-lone-star-grizzly-wins
+      gameSkin: GT_LONE_STAR_GRIZZLY_WINS
+      loggedOutImgUrlPattern: /api/content/gametiles/lone-star-grizzly-wins/scale-s%s/lone-star-grizzly-wins-tile-r%s-w%s.jpg
+      representativeColor: "#000000"
+      mobileName: mobile-game-name
+      mobileRealUrl: mobile-real-url
+      mobileDemoUrl: mobile-demo-url
+      mobileGameSkin: mobile-game-skin
+
+- entryId: 3qEifpMca9U9KH0Gxd6B8x
+  name: bingo-instants
+  title: Instants
+  carousel:
+    settings:
+      slidesToScroll: 2
+      slidesToShow: 2
+    customs:
+      size:
+        wide: false
+        tall: false
+      itemsPerColumn: 2
+      enabled: true
+  games:
+    - entryId: 41fbJPCxAfOectyDY7I8fl
+      name: play-ev-infinite-fun-fun-21-blackjack
+      title: Infinite Fun fun 21 Blackjack
+      realUrl: /service/game/play/play-ev-infinite-fun-fun-21-blackjack
+      gameSkin: EVO_INFINITE_FUN_FUN_21_BLACKJACK
+      loggedOutImgUrlPattern: /api/content/gametiles/infinite-fun-fun-21-blackjack/scale-s%s/infinite-fun-fun-21-blackjack-tile-r%s-w%s.jpg
+      representativeColor: "#E99951"
+
+    - entryId: 6I8sZ6HswvkYzeDxzdK0lH
+      name: play-diamond-ultracash-mini
+      title: Diamond Ultracash Mini
+      realUrl: /service/game/play/play-diamond-ultracash-mini
+      demoUrl: /service/game/demo/play-diamond-ultracash-mini
+      gameSkin: play-diamond-ultracash-mini
+      representativeColor: "#180839"

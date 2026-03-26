@@ -1,0 +1,131 @@
+---
+title: MinigamesResponse
+description: Response containing an array of minigame sections, each with a list of games
+required:
+  - entryId
+  - name
+  - title
+  - carousel
+  - games
+type: array
+items:
+  type: object
+  properties:
+    entryId:
+      type: string
+      description: The unique entry ID for the section
+    name:
+      type: string
+      description: Name of the minigame section
+    title:
+      type: string
+      description: Title of the minigame section
+    carousel:
+      type: object
+      description: Object containing carousel data with settings and customs
+      properties:
+        settings:
+          type: object
+          description: Configuration settings for the carousel
+          properties:
+            dots:
+              type: boolean
+              description: Indicates if carousel dots are enabled (used for navigation)
+              default: false
+              nullable: true
+            slidesToScroll:
+              type: integer
+              description: Number of slides to scroll at once
+              default: 2
+            slidesToShow:
+              type: integer
+              description: Number of slides to show at one time
+              default: 2
+        customs:
+          type: object
+          description: Custom settings specific to the carousel
+          properties:
+            size:
+              type: object
+              description: Size configuration for the carousel
+              properties:
+                wide:
+                  type: boolean
+                  description: Indicates if the carousel should be wide
+                  default: false
+                tall:
+                  type: boolean
+                  description: Indicates if the carousel should be tall
+                  default: false
+            itemsPerColumn:
+              type: integer
+              description: Number of items per column in the carousel
+              default: 2
+            enabled:
+              type: boolean
+              description: Indicates if the carousel is enabled
+              default: true
+    games:
+      type: array
+      description: Array of games, each being a game object
+      items:
+        oneOf:
+          - type: object
+            properties:
+              entryId:
+                type: string
+                description: The unique entry id for the game
+              name:
+                type: string
+                description: Game name
+                nullable: true
+              mobileName:
+                type: string
+                description: Mobile-specific name of the game
+                nullable: true
+              title:
+                type: string
+                description: Game title
+                nullable: true
+              realUrl:
+                type: string
+                description: URL used to access the game
+                nullable: true
+              mobileRealUrl:
+                type: string
+                description: Mobile-specific URL to access the game
+                nullable: true
+              demoUrl:
+                type: string
+                description: Path to the demo version of the game
+                nullable: true
+              mobileDemoUrl:
+                type: string
+                description: Mobile-specific path to the demo version of the game
+                nullable: true
+              gameSkin:
+                type: string
+                description: Identifier for the game's visual skin
+                nullable: true
+              mobileGameSkin:
+                type: string
+                description: Mobile-specific identifier for the game's visual skin
+                nullable: true
+              imgUrlPattern:
+                type: string
+                description: Pattern for generating game images
+                nullable: true
+              loggedOutImgUrlPattern:
+                type: string
+                description: Pattern for generating game images when logged out
+                nullable: true
+              representativeColor:
+                type: string
+                description: Color associated with the game for UI purposes
+                nullable: true
+              sash:
+                type: string
+                description: Sash configuration data
+                nullable: true
+example:
+  $ref: '../examples/mini-games-list.yml'

@@ -1,0 +1,196 @@
+---
+openapi: 3.0.0
+info:
+  title: personalised-lobby
+  version: '1'
+  description: |-
+    New personalised lobby. Extra rizz.
+  termsOfService: 'http://swagger.io/terms/'
+  contact:
+    name: Lobby Team
+paths:
+  /api/excite/v2/content/sites/{sitename}/categories:
+    get:
+      summary: Returns a list of categories.
+      x-controller: getCategories
+      parameters:
+        - name: sitename
+          description: Venture name
+          schema:
+            type: string
+          in: path
+          required: true
+        - name: locale
+          in: query
+          description: Used for localization. Values are set in Contentful. Accepted values "en-GB", "en-CA", "en-US", "es-ES"
+          schema:
+            type: string
+          required: false
+      tags:
+        - Categories
+      responses:
+        "200":
+          description: List of Categories definitions
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Categories"
+        "400":
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          description: Internal error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "503":
+          description: Service Unavailable
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "504":
+          description: Gateway Timeout
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /api/excite/v2/content/sites/{sitename}/layouts/{layoutname}/platform/{platform}/sections:
+    $ref: './paths/sections.yml'
+
+
+
+  # add from GCS
+  /api/excite/v2/content/sites/{sitename}/layouts/{layoutname}/sections/{sectionid}/sitegames:
+    $ref: './paths/section-games.yml'
+  /api/excite/v2/content/sites/{sitename}/platform/{platform}/games/{gamename}:
+    $ref: './paths/game-info.yml'
+  /api/excite/v2/content/sites/{sitename}/game-titles:
+    $ref: './paths/game-titles.yml'
+  /api/excite/v2/content/sites/{sitename}/historical-game-titles:
+    $ref: './paths/historical-game-titles.yml'
+  /api/excite/v2/content/sites/{sitename}/platform/{platform}/game-config/{gamename}:
+    $ref: './paths/game-config.yml'
+  /api/excite/v2/content/sites/{sitename}/platform/{platform}/minigames:
+    $ref: './paths/mini-games.yml'
+  /api/excite/v2/content/sites/{sitename}/platform/{platform}/suggested-for-you:
+    $ref: './paths/suggested-games.yml'
+  /api/excite/v2/content/sites/{sitename}/platform/{platform}/because-you-played}:
+    $ref: './paths/because-you-played-games.yml'
+  /api/excite/v2/content/sites/{sitename}/personalised-extra-data:
+    $ref: './paths/personalised-extra-data.yml'
+  /api/excite/v2/content/sites/{sitename}/platform/{platform}/get-bulk-game-data:
+    $ref: './paths/bulk-game-data.yml'
+
+  # get details from CAS
+  /api/excite/v2/content/sites/{sitename}/platform/{platform}/search}:
+     get:
+      summary: Returns a list of searched game data.
+      x-controller: getGamesSearch
+      parameters:
+        - name: sitename
+          description: Venture name
+          schema:
+            type: string
+          in: path
+          required: true
+        - name: platform
+          description: Platform device type. Accepted values 'desktop', 'tablet', 'phone' for web and 'ios' and 'android' for the  mobile apps.
+          schema:
+            type: string
+          in: path
+          required: true
+        - name: memberid
+          in: query
+          description: ID of the member
+          schema:
+            type: string
+          required: false
+        - name: auth
+          description: Indicator if the user is loggedin or not. If true - user is considered loggedin. If it's missing or any value different from true, backend considers the user to be logged out.
+          schema:
+            type: string
+          in: query
+          required: false
+        - name: locale
+          in: query
+          description: Used for localisation. Values are set in Contentful. Accepted values "en-GB", "en-CA", "en-US", "es-ES". If not provided for all EU will default to "en-GB" and for US to" en-US".
+          schema:
+            type: string
+          required: false
+      tags:
+        - Search
+      responses:
+        "200":
+          description: List of searched games
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GamesSearchList'
+        "400":
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          description: Internal error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "503":
+          description: Service Unavailable
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "504":
+          description: Gateway Timeout
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+components:
+  schemas:
+    Error:
+      $ref: './schemas/error.yml'
+    Categories:
+      $ref: './schemas/categories.yml'
+    Sections:
+      $ref: './schemas/sections/sections.yml'
+    SectionGamesResponse:
+      $ref: './schemas/section-games.yml'
+    GameInfoResponse:
+      $ref: './schemas/game-info.yml'
+    HistoricalGameTitlesResponse:
+      $ref: './schemas/historical-game-titles-list.yml'
+    GameTitle:
+      $ref: './schemas/game-title.yml'
+    GameTitlesResponse:
+      $ref: './schemas/games-titles-list.yml'
+    GameConfigResponse:
+      $ref: './schemas/game-config.yml'
+    examples:
+      $ref: './examples/all-game.yml'
+    GamesSearchList:
+      $ref: './schemas/games-search.yml'
+    BulkGameData:
+      $ref: './schemas/bulk-game-data.yml'

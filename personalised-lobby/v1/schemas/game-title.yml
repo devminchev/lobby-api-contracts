@@ -1,0 +1,11 @@
+title: GameTitle
+description: Game Title
+properties:
+  title:
+    type: string
+    nullable: false
+  gameSkin:
+    type: string
+    nullable: false
+example:
+  $ref: '../examples/game-titles.yml'

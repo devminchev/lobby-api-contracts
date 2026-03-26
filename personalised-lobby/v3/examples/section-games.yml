@@ -1,0 +1,117 @@
+- entryId: 15c7wqRpB1uhyhXfNpiuap
+  demoUrl:  "/service/game/demo/play-bp-fishin-frenzy-big-catch-92"
+  title: Fishin Frenzy Big Catch
+  dfgWeeklyImgUrlPattern: test-data
+  bynderDFGWeeklyImage:
+    id: "2A1E8A76-409F-4AC4-89D0946829B57C42"
+    src: "https://assets.ballys.com/m/50300e6d8d2c79a6/webimage-jackpotjoy-big-bass-bonanza-bynder-1914x1263.png"
+    name: "jackpotjoy-big-bass-bonanza-bynder-1914x1263"
+    tags: []
+    type: "image"
+    width: 1914
+    height: 1263
+    archive: 0
+    brandId: "F4D1429C-9A8C-4F26-AEEC595722828461"
+    limited: 0
+    fileSize: 3250891
+    isPublic: 0
+    original: null
+    copyright: null
+    extension:
+      - "png"
+    thumbnails:
+      mini: "https://assets.ballys.com/m/50300e6d8d2c79a6/mini-jackpotjoy-big-bass-bonanza-bynder-1914x1263.png"
+      thul: "https://assets.ballys.com/m/50300e6d8d2c79a6/thul-jackpotjoy-big-bass-bonanza-bynder-1914x1263.png"
+      webimage: "https://assets.ballys.com/m/50300e6d8d2c79a6/webimage-jackpotjoy-big-bass-bonanza-bynder-1914x1263.png"
+      JPJ_Thumbnail: "https://assets.ballys.com/transform/JPJ_Thumbnail/2a1e8a76-409f-4ac4-89d0-946829b57c42/jackpotjoy-big-bass-bonanza-bynder-1914x1263"
+      BlurBackground: "https://assets.ballys.com/transform/BlurBackground/2a1e8a76-409f-4ac4-89d0-946829b57c42/jackpotjoy-big-bass-bonanza-bynder-1914x1263"
+      LPhone600x1200: "https://assets.ballys.com/transform/LPhone600x1200/2a1e8a76-409f-4ac4-89d0-946829b57c42/jackpotjoy-big-bass-bonanza-bynder-1914x1263"
+      transformBaseUrl: "https://assets.ballys.com/transform/2a1e8a76-409f-4ac4-89d0-946829b57c42/jackpotjoy-big-bass-bonanza-bynder-1914x1263"
+    dateCreated: "2025-05-08T09:40:18Z"
+    description: null
+    orientation: "landscape"
+    watermarked: 0
+    dateModified: "2025-05-08T10:52:04Z"
+    datePublished: "2025-05-08T09:38:38Z"
+    videoPreviewURLs: []
+    textMetaproperties: []
+  gameSkin: BP_FISHING_FRENZY_BIG_CATCH_V92
+  imgUrlPattern: /api/content/gametiles/fishin-frenzy-big-catch/scale-s%s/fishin-frenzy-big-catch-tile-r%s-w%s.jpg-data
+  loggedOutImgUrlPattern: test-data
+  name: test-data
+  isProgressiveJackpot: true
+  progressiveBackgroundColor: test-data
+  realUrl: /service/game/play/play-bp-fishin-frenzy-big-catch-92
+  representativeColor: #0A0566
+  sash: test-data
+  videoUrlPattern: test-data
+  tags:
+    - test-data
+  animationMedia: "default"
+  foregroundLogoMedia:
+    brandId: "F4D1429C-9A8C-4F26-AEEC595722828461"
+    copyright: null
+    dateCreated: "2025-02-25T15:10:26Z"
+    dateModified: "2025-02-25T15:10:26Z"
+    datePublished: "2025-02-25T15:09:41Z"
+    description: "asset description"
+    extension:
+      - "jpg"
+    height: 372
+    id: "4C901602-85E2-41B4-99B6AD7A928A5E6E"
+    isPublic: 0
+    limited: 0
+    name: "flash-match-on-feb26-25-Marquee-New-3X"
+    orientation: "landscape"
+    original: null
+    thumbnails:
+      webimage: "https://assets.ballys.com/m/3611fa97c52c556b/webimage-flash-match-on-feb26-25-Marquee-New-3X.png"
+      thul: "https://assets.ballys.com/m/3611fa97c52c556b/thul-flash-match-on-feb26-25-Marquee-New-3X.png"
+      mini: "https://assets.ballys.com/m/3611fa97c52c556b/mini-flash-match-on-feb26-25-Marquee-New-3X.png"
+      LPhone600x1200: "https://assets.ballys.com/transform/LPhone600x1200/4c901602-85e2-41b4-99b6-ad7a928a5e6e/flash-match-on-feb26-25-Marquee-New-3X"
+      transformBaseUrl: "https://assets.ballys.com/transform/4c901602-85e2-41b4-99b6-ad7a928a5e6e/flash-match-on-feb26-25-Marquee-New-3X"
+      JPJ_Thumbnail: "https://assets.ballys.com/transform/JPJ_Thumbnail/4c901602-85e2-41b4-99b6-ad7a928a5e6e/flash-match-on-feb26-25-Marquee-New-3X"
+      BlurBackground: "https://assets.ballys.com/transform/BlurBackground/4c901602-85e2-41b4-99b6-ad7a928a5e6e/flash-match-on-feb26-25-Marquee-New-3X"
+    type: "image"
+    watermarked: 0
+    width: 750
+    videoPreviewURLs: []
+    tags: []
+    textMetaproperties: []
+    src: "https://assets.ballys.com/m/3611fa97c52c556b/webimage-flash-match-on-feb26-25-Marquee-New-3X.png"
+  backgroundMedia:
+    brandId: "F4D1429C-9A8C-4F26-AEEC595722828461"
+    copyright: null
+    dateCreated: "2025-02-25T15:10:26Z"
+    dateModified: "2025-02-25T15:10:26Z"
+    datePublished: "2025-02-25T15:09:41Z"
+    description: "asset description"
+    extension:
+      - "jpg"
+    height: 372
+    id: "4C901602-85E2-41B4-99B6AD7A928A5E6E"
+    isPublic: 0
+    limited: 0
+    name: "flash-match-on-feb26-25-Marquee-New-3X"
+    orientation: "landscape"
+    original: null
+    thumbnails:
+      webimage: "https://assets.ballys.com/m/3611fa97c52c556b/webimage-flash-match-on-feb26-25-Marquee-New-3X.png"
+      thul: "https://assets.ballys.com/m/3611fa97c52c556b/thul-flash-match-on-feb26-25-Marquee-New-3X.png"
+      mini: "https://assets.ballys.com/m/3611fa97c52c556b/mini-flash-match-on-feb26-25-Marquee-New-3X.png"
+      LPhone600x1200: "https://assets.ballys.com/transform/LPhone600x1200/4c901602-85e2-41b4-99b6-ad7a928a5e6e/flash-match-on-feb26-25-Marquee-New-3X"
+      transformBaseUrl: "https://assets.ballys.com/transform/4c901602-85e2-41b4-99b6-ad7a928a5e6e/flash-match-on-feb26-25-Marquee-New-3X"
+      JPJ_Thumbnail: "https://assets.ballys.com/transform/JPJ_Thumbnail/4c901602-85e2-41b4-99b6-ad7a928a5e6e/flash-match-on-feb26-25-Marquee-New-3X"
+      BlurBackground: "https://assets.ballys.com/transform/BlurBackground/4c901602-85e2-41b4-99b6-ad7a928a5e6e/flash-match-on-feb26-25-Marquee-New-3X"
+    type: "image"
+    watermarked: 0
+    width: 750
+    videoPreviewURLs: []
+    tags: []
+    textMetaproperties: []
+    src: "https://assets.ballys.com/m/3611fa97c52c556b/webimage-flash-match-on-feb26-25-Marquee-New-3X.png"
+  webComponentData: {}
+  headlessJackpot: {
+    id: 1234,
+    name: 'JACKPOT_BLAST'
+  }

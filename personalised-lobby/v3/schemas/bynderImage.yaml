@@ -1,0 +1,69 @@
+---
+title: Bynder Image
+description: Bynder image asset properties.
+type: object
+required:
+  - id
+properties:
+  brandId:
+    type: string
+    description: Unique brand identifier.
+  copyright:
+    type: string
+  description:
+    type: string
+  extension:
+    type: array
+    items:
+      type: string
+  height:
+    type: integer
+  id:
+    type: string
+  isPublic:
+    type: integer
+  limited:
+    type: integer
+  name:
+    type: string
+  orientation:
+    type: string
+  original:
+    type: string
+  thumbnails:
+    type: object
+    properties:
+      webimage:
+        type: string
+      thul:
+        type: string
+      mini:
+        type: string
+      LPhone600x1200:
+        type: string
+      transformBaseUrl:
+        type: string
+      JPJ_Thumbnail:
+        type: string
+      BlurBackground:
+        type: string
+  type:
+    type: string
+  watermarked:
+    type: integer
+  width:
+    type: integer
+  videoPreviewURLs:
+    type: array
+    items:
+      type: string
+  tags:
+    type: array
+    items:
+      type: string
+  textMetaproperties:
+    type: array
+    items:
+      type: string
+  src:
+    type: string

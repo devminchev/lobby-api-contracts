@@ -1,0 +1,31 @@
+title: "Gum Bubbles"
+gameSkin: "GUM_BUBBLES"
+name: "play-gum-bubbles"
+gameType:
+  winLineType: "L2R"
+  features:
+    - "Free Spins"
+    - "Expanding Wilds"
+    - "Other Wilds"
+    - "Respins"
+    - "Multipliers (With or without wilds)"
+    - "Bonus Game"
+    - "Cash Collect"
+  themes:
+    - "Fantasy"
+    - "Sweets"
+    - "Bubbles"
+  waysToWin: "N/A"
+  symbolCount: "1"
+  winLines: 20
+  isJackpot: false
+  symbolType: []
+  reel: "5-4"
+id: "12345"
+contentType: "gameV2"
+entryTitle: "GUM_BUBBLES"
+vendor: "infinity"
+platform:
+  - "Desktop"
+  - "Phone"
+  - "Tablet"
